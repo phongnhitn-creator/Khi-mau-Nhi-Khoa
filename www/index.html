@@ -484,85 +484,129 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 <div class="subpanel active" id="panel-vent-input">
   <div class="card">
     <div class="toprule"></div>
-    <h2>Thông tin bệnh nhân &amp; thông số hô hấp</h2>
-    <p class="note">Công cụ độc lập — nhập trực tiếp các thông số bên dưới để xem phân tích và kế hoạch cai máy/điều chỉnh.</p>
+    <h2>1. Thông tin chung</h2>
+    <p class="note">Công cụ độc lập — chọn nhóm tuổi và chẩn đoán/chỉ định chính để xem mode, cài đặt ban đầu đề xuất và mục tiêu khí máu tham chiếu.</p>
     <div class="field-grid">
       <div class="field full"><label for="ventName">Họ và tên</label><input id="ventName" type="text" autocomplete="off"></div>
-      <div class="field"><label for="ventAgeValue">Tuổi (số)</label><input id="ventAgeValue" type="number" step="any" min="0" value="24"></div>
-      <div class="field"><label for="ventAgeUnit">Đơn vị tuổi</label>
-        <select id="ventAgeUnit"><option>Ngày</option><option selected>Tháng</option><option>Năm</option></select>
+      <div class="field full"><label for="ventAgeGroup">Nhóm tuổi</label>
+        <select id="ventAgeGroup">
+          <option value="preterm" selected>Sơ sinh non tháng (&lt;37 tuần)</option>
+          <option value="term">Sơ sinh đủ tháng (≥37 tuần)</option>
+          <option value="infant">Nhũ nhi (1–12 tháng)</option>
+          <option value="child">Trẻ nhỏ (1–8 tuổi)</option>
+          <option value="olderchild">Trẻ lớn (&gt;8 tuổi)</option>
+        </select>
       </div>
-      <div class="field"><label for="ventWeight">Cân nặng (kg)</label><input id="ventWeight" type="number" step="0.1" value="12"></div>
-      <div class="field"><label for="ventSupport">Hỗ trợ hô hấp</label>
-        <select id="ventSupport"><option>Khí trời</option><option>Oxy gọng kính/mask</option><option>NCPAP/NIV</option><option selected>Thở máy xâm lấn</option></select>
+      <div class="field"><label for="ventWeight">Cân nặng hiện tại (kg)</label><input id="ventWeight" type="number" step="0.1" min="0" value="0.9"></div>
+      <div class="field full"><label for="ventDiagnosis">Chẩn đoán / chỉ định chính</label>
+        <select id="ventDiagnosis">
+          <option value="rds" selected>RDS (Bệnh màng trong)</option>
+          <option value="mas">Hít phân su (MAS)</option>
+          <option value="pphn">Tăng áp phổi dai dẳng sơ sinh (PPHN)</option>
+          <option value="cdh">Thoát vị hoành bẩm sinh (CDH)</option>
+          <option value="pneumonia">Viêm phổi / Viêm tiểu phế quản</option>
+          <option value="pards_mild">PARDS nhẹ</option>
+          <option value="pards_mod">PARDS trung bình</option>
+          <option value="pards_severe">PARDS nặng</option>
+          <option value="postop">Hậu phẫu / an thần ngắn hạn (phổi bình thường)</option>
+          <option value="neuromuscular">Bệnh lý thần kinh-cơ (giảm thông khí)</option>
+          <option value="obstructive">Bệnh tắc nghẽn đường thở (Hen/viêm tiểu phế quản tắc nghẽn)</option>
+          <option value="edema">Phù phổi / Suy tim</option>
+        </select>
       </div>
-      <div class="field"><label for="ventFio2">FiO2 (%)</label><input id="ventFio2" type="number" min="21" max="100" value="45"></div>
-      <div class="field"><label for="ventMap">MAP (cmH2O)</label><input id="ventMap" type="number" step="0.1" value="12"></div>
-      <div class="field"><label for="ventSpo2">SpO2 (%)</label><input id="ventSpo2" type="number" min="0" max="100" value="94"></div>
-      <div class="field"><label for="ventPH">pH</label><input id="ventPH" type="number" step="0.01" value="7.28"></div>
-      <div class="field"><label for="ventPaco2">PaCO2 (mmHg)</label><input id="ventPaco2" type="number" step="0.1" value="55"></div>
-      <div class="field"><label for="ventPao2">PaO2 (mmHg) <span class="hint">- mẫu động mạch</span></label><input id="ventPao2" type="number" step="0.1" value="70"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Khí máu hiện tại <span class="hint">- để trống nếu chưa làm</span></h2>
+    <div class="field-grid">
+      <div class="field"><label for="ventPH">pH</label><input id="ventPH" type="number" step="0.01"></div>
+      <div class="field"><label for="ventPaco2">PaCO2 (mmHg)</label><input id="ventPaco2" type="number" step="0.1"></div>
+      <div class="field"><label for="ventPao2">PaO2 (mmHg)</label><input id="ventPao2" type="number" step="0.1"></div>
+      <div class="field"><label for="ventHco3">HCO3⁻ (mmol/L)</label><input id="ventHco3" type="number" step="0.1"></div>
+      <div class="field"><label for="ventSpo2Now">SpO2 hiện tại (%)</label><input id="ventSpo2Now" type="number" min="0" max="100"></div>
+      <div class="field"><label for="ventFio2Now">FiO2 hiện tại (0.21–1.0)</label><input id="ventFio2Now" type="number" step="0.01" min="0.21" max="1"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Cài đặt máy thở hiện tại <span class="hint">- tuỳ chọn, nếu đã thở máy</span></h2>
+    <div class="field-grid">
+      <div class="field full"><label for="ventModeNow">Mode hiện tại</label><input id="ventModeNow" type="text" value="A/C thể tích"></div>
+      <div class="field"><label for="ventPeepNow">PEEP hiện tại (cmH2O)</label><input id="ventPeepNow" type="number" step="0.5" value="8"></div>
+      <div class="field"><label for="ventPipNow">PIP hiện tại (cmH2O)</label><input id="ventPipNow" type="number" step="0.5" value="24"></div>
+      <div class="field"><label for="ventRRNow">Tần số hiện tại (lần/phút)</label><input id="ventRRNow" type="number" value="24"></div>
     </div>
   </div>
 </div>
 
 <div class="subpanel" id="panel-vent-analysis">
   <div class="card">
-    <h2>Gợi ý theo khí máu hiện tại</h2>
-    <div class="kv"><span class="k">Nhóm tuổi tham chiếu</span><span class="v" id="vAgeGroup">—</span></div>
-    <div class="kv"><span class="k">Hỗ trợ hô hấp hiện tại</span><span class="v" id="vCurrentSupport">—</span></div>
-    <div class="kv"><span class="k">FiO2 / MAP đã nhập</span><span class="v" id="vCurrentFioMap">—</span></div>
-    <div class="kv"><span class="k">pH / PaCO2</span><span class="v" id="vPHPaco2">—</span></div>
-    <div class="kv"><span class="k">PaO2/FiO2 (P/F)</span><span class="v" id="vPF">—</span></div>
-    <div class="kv"><span class="k">Oxygenation Index (OI)</span><span class="v" id="vOI">—</span></div>
-    <p class="explain" id="vVentilationAdvice">—</p>
-    <p class="explain" id="vOxygenAdvice">—</p>
-  </div>
-
-  <div class="card">
-    <h2>Bảng PEEP/FiO2 (ARDSNet — tham khảo cho PARDS)</h2>
-    <div class="scrollx">
-      <table class="reftab">
-        <thead><tr><th>FiO2</th><th>0.3</th><th>0.4</th><th>0.5</th><th>0.6</th><th>0.7</th><th>0.8</th><th>0.9</th><th>1.0</th></tr></thead>
-        <tbody>
-          <tr><td style="text-align:left">PEEP (cmH2O)</td><td>5</td><td>5-8</td><td>8-10</td><td>10</td><td>10-14</td><td>14</td><td>14-18</td><td>18-24</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Tăng/giảm PEEP và FiO2 song song theo bảng khi oxy hoá xấu đi/cải thiện. PALICC khuyến cáo PEEP ở mức bằng hoặc cao hơn bảng Low-PEEP/FiO2 của ARDSNet cho PARDS vừa-nặng. Mục tiêu SpO2 92-97%, tránh &lt;88% hoặc &gt;97% kéo dài.</p>
+    <h2>II. Đánh giá khí máu và đề xuất điều chỉnh</h2>
+    <div class="kv"><span class="k">Nhóm tuổi</span><span class="v" id="vClassAgeGroup">—</span></div>
+    <div class="kv"><span class="k">Chẩn đoán / chỉ định chính</span><span class="v" id="vClassDiagnosis">—</span></div>
+    <div class="kv"><span class="k">pH đo được</span><span class="v" id="vPHMeasured">—</span></div>
+    <div class="kv"><span class="k">PaCO2 đo được (mmHg)</span><span class="v" id="vPaco2Measured">—</span></div>
+    <div class="kv"><span class="k">PaO2 đo được (mmHg)</span><span class="v" id="vPao2Measured">—</span></div>
+    <div class="kv"><span class="k">Phân loại toan–kiềm</span><span class="v" id="vAcidBaseClass">—</span></div>
+    <div class="kv"><span class="k">Đánh giá thông khí (CO2)</span><span class="v" id="vCO2Assessment">—</span></div>
+    <div class="kv"><span class="k">Đánh giá oxy hóa</span><span class="v" id="vOxyAssessment">—</span></div>
   </div>
 </div>
 
 <div class="subpanel" id="panel-vent-plan">
   <div class="card">
     <div class="toprule"></div>
-    <h2>Cài đặt máy thở xâm lấn ban đầu theo tuổi</h2>
-    <div class="scrollx">
-      <table class="reftab">
-        <thead><tr><th>Nhóm tuổi</th><th>Vt (mL/kg)</th><th>Tần số (l/ph)</th><th>PEEP (cmH2O)</th><th>I:E</th><th>PIP tối đa</th></tr></thead>
-        <tbody>
-          <tr><td style="text-align:left">Sơ sinh</td><td>4-6</td><td>40-60</td><td>4-5</td><td>1:1-1:1.5</td><td>≤25-28</td></tr>
-          <tr><td style="text-align:left">Nhũ nhi</td><td>5-7</td><td>25-35</td><td>5</td><td>1:1.5</td><td>≤28</td></tr>
-          <tr><td style="text-align:left">Trẻ em</td><td>6-8</td><td>15-25</td><td>5</td><td>1:1.5-1:2</td><td>≤30</td></tr>
-          <tr><td style="text-align:left">VTN/Người lớn</td><td>6-8</td><td>12-20</td><td>5</td><td>1:2</td><td>≤32</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">PARDS/ARDS: ưu tiên Vt thấp 4-6 mL/kg cân nặng lý tưởng, giữ Driving Pressure &lt;15 cmH2O và Pplat &lt;28-32 cmH2O. Chấp nhận "permissive hypercapnia" (pH&gt;7.20-7.25) nếu không chống chỉ định (tăng áp lực nội sọ, tăng áp phổi nặng...).</p>
+    <h2>I. Đề xuất mode và cài đặt ban đầu</h2>
+    <div class="kv"><span class="k">Mode thở máy đề xuất</span><span class="v" id="vModeSuggest">—</span></div>
+    <div class="kv"><span class="k">Thể tích khí lưu thông (Vt) đề xuất</span><span class="v" id="vVtSuggest">—</span></div>
+    <div class="kv"><span class="k">PEEP đề xuất (cmH2O)</span><span class="v" id="vPeepSuggest">—</span></div>
+    <div class="kv"><span class="k">Tần số thở đề xuất (lần/phút)</span><span class="v" id="vRRSuggest">—</span></div>
+    <div class="kv"><span class="k">Thời gian hít vào (Ti) đề xuất (giây)</span><span class="v" id="vTiSuggest">—</span></div>
+    <div class="kv"><span class="k">FiO2 khởi đầu đề xuất</span><span class="v" id="vFio2Suggest">—</span></div>
+    <div class="kv"><span class="k">PIP ước tính</span><span class="v" id="vPipEstimate">—</span></div>
+    <p class="explain" id="vPipWarning">—</p>
+    <div class="kv"><span class="k">Mục tiêu khí máu tham chiếu</span><span class="v" id="vTargetGas">—</span></div>
+    <p class="explain" id="vClinicalNote">—</p>
   </div>
 
   <div class="card">
-    <h2>Tiêu chuẩn cai máy / thử thở tự nhiên (SBT)</h2>
-    <div class="kv"><span class="k">FiO2</span><span class="v">≤ 40-50%</span></div>
-    <div class="kv"><span class="k">PEEP</span><span class="v">≤ 5-8 cmH2O</span></div>
-    <div class="kv"><span class="k">Huyết động</span><span class="v">Ổn định, không/liều vận mạch tối thiểu</span></div>
-    <div class="kv"><span class="k">Tri giác/kiểu thở</span><span class="v">Tỉnh, tự thở hiệu quả, ho khạc tốt</span></div>
-    <div class="kv"><span class="k">Khí máu</span><span class="v">pH &gt;7.30-7.35, không toan hô hấp cấp</span></div>
-    <p class="note">Qua được SBT 30-120 phút (CPAP/PS thấp) kèm các tiêu chí trên → cân nhắc rút NKQ; kiểm tra rò rỉ quanh NKQ (leak test) nếu đặt NKQ kéo dài hoặc nghi phù nề thanh quản.</p>
+    <h2>Đề xuất điều chỉnh theo khí máu đo được</h2>
+    <p class="explain" id="vCO2Advice">Nhập pH và PaCO2 ở tab Nhập liệu để xem đề xuất điều chỉnh thông khí.</p>
+    <p class="explain" id="vOxyAdvice">Nhập PaO2 và/hoặc SpO2 ở tab Nhập liệu để xem đề xuất điều chỉnh oxy hóa.</p>
   </div>
 
   <div class="warnbanner">
-    Công cụ hỗ trợ — quyết định cài đặt/điều chỉnh máy thở, thời điểm rút NKQ cuối cùng do bác sĩ ICU/Hô hấp trực tiếp thăm khám quyết định.
+    Các khoảng giá trị đề xuất là giá trị KHỞI ĐẦU mang tính tham khảo/giáo dục (PALICC-2 2023, Pediatric Ventilator Liberation Guidelines 2023, các tổng quan về thở máy sơ sinh/HFOV/LISA/BPD), KHÔNG thay thế đánh giá lâm sàng trực tiếp, phác đồ riêng của đơn vị hay quyết định của bác sĩ điều trị. Công cụ không tính đến mọi yếu tố lâm sàng (huyết động, tim bẩm sinh phức tạp, tăng áp lực nội sọ, mức an thần-giãn cơ, cơ học phổi đo trên máy thở) — luôn theo dõi sát sau mỗi lần thay đổi cài đặt.
+  </div>
+</div>
+
+<div class="subpanel" id="panel-vent-reference">
+  <div class="card">
+    <h2>Bảng 1 — Tham số theo nhóm tuổi</h2>
+    <div class="scrollx">
+      <table class="reftab">
+        <thead><tr><th>Nhóm tuổi</th><th>Tần số min</th><th>Tần số max</th><th>Ti min (s)</th><th>Ti max (s)</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">Sơ sinh non tháng (&lt;37 tuần)</td><td>40</td><td>60</td><td>0.24</td><td>0.35</td></tr>
+          <tr><td style="text-align:left">Sơ sinh đủ tháng (≥37 tuần)</td><td>30</td><td>50</td><td>0.3</td><td>0.4</td></tr>
+          <tr><td style="text-align:left">Nhũ nhi (1–12 tháng)</td><td>25</td><td>35</td><td>0.4</td><td>0.6</td></tr>
+          <tr><td style="text-align:left">Trẻ nhỏ (1–8 tuổi)</td><td>18</td><td>28</td><td>0.6</td><td>0.8</td></tr>
+          <tr><td style="text-align:left">Trẻ lớn (&gt;8 tuổi)</td><td>12</td><td>20</td><td>0.8</td><td>1.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Bảng 2 — Mode, thể tích/áp lực &amp; mục tiêu khí máu theo chẩn đoán</h2>
+    <div class="scrollx">
+      <table class="reftab" style="font-size:.72rem;">
+        <thead><tr><th>Chẩn đoán</th><th>Mode</th><th>Vt (mL/kg)</th><th>PEEP</th><th>pH</th><th>PaCO2</th><th>PaO2</th><th>SpO2</th></tr></thead>
+        <tbody id="ventRefTableBody"></tbody>
+      </table>
+    </div>
+    <p class="note">Nguồn: tổng hợp từ các nguyên tắc thở máy bảo vệ phổi xuyên suốt các lứa tuổi (PALICC-2 2023 cho PARDS; Pediatric Ventilator Liberation Guidelines 2023; các tổng quan về thở máy sơ sinh, HFOV, LISA/surfactant, BPD).</p>
   </div>
 </div>
 
@@ -671,6 +715,10 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="m9 13 2 2 4-4"></path></svg>
     Kế hoạch
   </a>
+  <a href="#vent/reference" data-sub="reference">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>
+    Tham chiếu
+  </a>
 </nav>
 
 <nav class="tabbar" id="segtabs-neo">
@@ -717,7 +765,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
    ROUTING: home + 3 independent modules, each with subtabs
 ============================================================ */
 const MODULES=['home','abg','vent','neo'];
-const SUBTABS={abg:['input','results','management','reference'], vent:['input','analysis','plan'], neo:['input','analysis','plan']};
+const SUBTABS={abg:['input','results','management','reference'], vent:['input','analysis','plan','reference'], neo:['input','analysis','plan']};
 
 function parseRoute(){
   const h=(location.hash||'#home').slice(1);
@@ -1133,80 +1181,146 @@ FIELD_IDS.forEach(id=>{
 loadValues(DEMO);
 
 /* ============================================================
-   MODULE: THỞ MÁY — independent analysis
+   MODULE: THỞ MÁY — độc lập, theo bảng đề xuất mode & cài đặt
+   (khớp công cụ "De xuat tho may tre em.xlsx": Bảng 1 theo tuổi,
+   Bảng 2 theo chẩn đoán, Phần I đề xuất cài đặt, Phần II đánh giá khí máu)
 ============================================================ */
-const VENT_FIELDS=["ventName","ventAgeValue","ventAgeUnit","ventWeight","ventSupport","ventFio2","ventMap","ventSpo2","ventPH","ventPaco2","ventPao2"];
+const VENT_AGE_GROUPS={
+  preterm:   {label:"Sơ sinh non tháng (<37 tuần)", rrMin:40, rrMax:60, tiMin:0.24, tiMax:0.35},
+  term:      {label:"Sơ sinh đủ tháng (≥37 tuần)",  rrMin:30, rrMax:50, tiMin:0.3,  tiMax:0.4},
+  infant:    {label:"Nhũ nhi (1–12 tháng)",         rrMin:25, rrMax:35, tiMin:0.4,  tiMax:0.6},
+  child:     {label:"Trẻ nhỏ (1–8 tuổi)",           rrMin:18, rrMax:28, tiMin:0.6,  tiMax:0.8},
+  olderchild:{label:"Trẻ lớn (>8 tuổi)",            rrMin:12, rrMax:20, tiMin:0.8,  tiMax:1.2},
+};
+const VENT_DIAGNOSES={
+  rds:          {label:"RDS (Bệnh màng trong)", cat:"Normal-restrictive", mode:"SIMV/A-C + thể tích đảm bảo (Volume Guarantee)", vtMin:4, vtMax:6, peepMin:5, peepMax:8, dp:8, phMin:7.25, phMax:7.4, paco2Min:45, paco2Max:60, pao2Min:50, pao2Max:80, spo2Min:88, spo2Max:95, note:"Permissive hypercapnia ở trẻ cực non; ưu tiên LISA/surfactant sớm, NCPAP trước nếu có thể"},
+  mas:          {label:"Hít phân su (MAS)", cat:"Restrictive-mixed", mode:"A/C thể tích hoặc PRVC; HFOV nếu kháng trị", vtMin:5, vtMax:6, peepMin:5, peepMax:8, dp:10, phMin:7.25, phMax:7.4, paco2Min:45, paco2Max:55, pao2Min:60, pao2Max:90, spo2Min:90, spo2Max:97, note:"Nguy cơ tăng áp phổi và hội chứng rò khí; tránh ứ khí, cân nhắc surfactant/iNO"},
+  pphn:         {label:"Tăng áp phổi dai dẳng sơ sinh (PPHN)", cat:"Normal-restrictive", mode:"A/C hoặc PRVC, duy trì PaCO2 bình thường", vtMin:5, vtMax:6, peepMin:4, peepMax:6, dp:10, phMin:7.35, phMax:7.45, paco2Min:35, paco2Max:45, pao2Min:60, pao2Max:90, spo2Min:90, spo2Max:97, note:"Tránh tăng thông khí quá mức/kiềm hô hấp; cân nhắc iNO nếu OI cao"},
+  cdh:          {label:"Thoát vị hoành bẩm sinh (CDH)", cat:"Restrictive-gentle", mode:'A/C hoặc PRVC — thở máy "nhẹ nhàng" (gentle ventilation)', vtMin:4, vtMax:6, peepMin:3, peepMax:6, dp:15, phMin:7.2, phMax:7.4, paco2Min:45, paco2Max:65, pao2Min:40, pao2Max:70, spo2Min:85, spo2Max:95, note:"Permissive hypercapnia, giới hạn PIP <25 cmH2O, tránh tràn khí màng phổi"},
+  pneumonia:    {label:"Viêm phổi / Viêm tiểu phế quản", cat:"Normal", mode:"SIMV+PS hoặc PRVC; ưu tiên NIV/HFNC trước", vtMin:6, vtMax:8, peepMin:4, peepMax:6, dp:10, phMin:7.35, phMax:7.45, paco2Min:35, paco2Max:50, pao2Min:60, pao2Max:100, spo2Min:92, spo2Max:98, note:"Ưu tiên thông khí không xâm lấn trước khi đặt NKQ nếu huyết động ổn định"},
+  pards_mild:   {label:"PARDS nhẹ", cat:"Mild-PARDS", mode:"A/C hoặc PRVC", vtMin:5, vtMax:8, peepMin:5, peepMax:8, dp:10, phMin:7.3, phMax:7.45, paco2Min:35, paco2Max:55, pao2Min:60, pao2Max:100, spo2Min:92, spo2Max:97, note:"Theo dõi OI/OSI định kỳ để phân loại lại mức độ nặng"},
+  pards_mod:    {label:"PARDS trung bình", cat:"Moderate-PARDS", mode:"A/C thể tích thấp + PEEP theo mức độ oxy hóa", vtMin:4, vtMax:6, peepMin:8, peepMax:12, dp:14, phMin:7.25, phMax:7.4, paco2Min:45, paco2Max:60, pao2Min:55, pao2Max:80, spo2Min:88, spo2Max:95, note:"Giữ Pplateau ≤28 cmH2O; cân nhắc an thần/giãn cơ nếu mất đồng bộ bệnh nhân-máy thở"},
+  pards_severe: {label:"PARDS nặng", cat:"Severe-PARDS", mode:"A/C thể tích thấp; HFOV/APRV là cứu cánh nếu kháng trị", vtMin:4, vtMax:6, peepMin:10, peepMax:15, dp:18, phMin:7.2, phMax:7.35, paco2Min:45, paco2Max:65, pao2Min:50, pao2Max:70, spo2Min:88, spo2Max:93, note:"Cân nhắc nằm sấp, iNO cầu nối ECMO nếu OI>25-30; tránh dùng APRV làm chiến lược chính thường quy"},
+  postop:       {label:"Hậu phẫu / an thần ngắn hạn (phổi bình thường)", cat:"Normal", mode:"SIMV+PS hoặc PRVC", vtMin:6, vtMax:8, peepMin:3, peepMax:5, dp:8, phMin:7.35, phMax:7.45, paco2Min:35, paco2Max:45, pao2Min:80, pao2Max:150, spo2Min:95, spo2Max:100, note:"Mục tiêu cai máy sớm trong vài giờ nếu không có biến chứng"},
+  neuromuscular:{label:"Bệnh lý thần kinh-cơ (giảm thông khí)", cat:"Normal-restrictive", mode:"A/C thể tích hoặc PRVC", vtMin:6, vtMax:8, peepMin:4, peepMax:6, dp:8, phMin:7.35, phMax:7.45, paco2Min:35, paco2Max:45, pao2Min:70, pao2Max:120, spo2Min:94, spo2Max:99, note:"Nguy cơ xẹp phổi do yếu cơ hô hấp; cân nhắc Vt ở mức cao của khoảng đề xuất + thở dài định kỳ"},
+  obstructive:  {label:"Bệnh tắc nghẽn đường thở (Hen/viêm tiểu phế quản tắc nghẽn)", cat:"Obstructive", mode:"A/C thể tích, tần số thấp, thời gian thở ra dài", vtMin:6, vtMax:8, peepMin:3, peepMax:5, dp:6, phMin:7.2, phMax:7.4, paco2Min:45, paco2Max:70, pao2Min:60, pao2Max:100, spo2Min:90, spo2Max:96, note:"Permissive hypercapnia; theo dõi sát auto-PEEP/ứ khí, kéo dài thời gian thở ra"},
+  edema:        {label:"Phù phổi / Suy tim", cat:"Restrictive", mode:"PRVC hoặc A/C, PEEP mức vừa-cao", vtMin:5, vtMax:7, peepMin:6, peepMax:10, dp:10, phMin:7.3, phMax:7.45, paco2Min:35, paco2Max:50, pao2Min:60, pao2Max:90, spo2Min:92, spo2Max:97, note:"PEEP giúp giảm hậu tải thất trái và cải thiện phù phổi do tim"},
+};
+(function(){
+  const body=document.getElementById('ventRefTableBody');
+  body.innerHTML = Object.values(VENT_DIAGNOSES).map(d=>
+    `<tr><td style="text-align:left">${d.label}</td><td style="text-align:left">${d.mode}</td><td>${d.vtMin}-${d.vtMax}</td><td>${d.peepMin}-${d.peepMax}</td><td>${d.phMin}-${d.phMax}</td><td>${d.paco2Min}-${d.paco2Max}</td><td>${d.pao2Min}-${d.pao2Max}</td><td>${d.spo2Min}-${d.spo2Max}</td></tr>`
+  ).join('');
+})();
+
 function ventNum(id){ const el=document.getElementById(id); const v=el.value; return (v===""||v===null||v===undefined)? null : parseFloat(v); }
 function ventStr(id){ return document.getElementById(id).value; }
 function getVentValues(){
   return {
-    name:ventStr('ventName'), ageValue:ventNum('ventAgeValue')||0, ageUnit:ventStr('ventAgeUnit'), weight:ventNum('ventWeight'),
-    support:ventStr('ventSupport'), fio2:ventNum('ventFio2')||21, map:ventNum('ventMap'), spo2:ventNum('ventSpo2'),
-    pH:ventNum('ventPH'), paco2:ventNum('ventPaco2'), pao2:ventNum('ventPao2')
+    name:ventStr('ventName'), ageKey:ventStr('ventAgeGroup'), weight:ventNum('ventWeight'), diagKey:ventStr('ventDiagnosis'),
+    pH:ventNum('ventPH'), paco2:ventNum('ventPaco2'), pao2:ventNum('ventPao2'), hco3:ventNum('ventHco3'),
+    spo2Now:ventNum('ventSpo2Now'), fio2Now:ventNum('ventFio2Now'),
+    modeNow:ventStr('ventModeNow'), peepNow:ventNum('ventPeepNow'), pipNow:ventNum('ventPipNow'), rrNow:ventNum('ventRRNow')
   };
 }
-function ventAnalyze(f){
-  const {ageMonths, ageDays} = ageMonthsDays(f.ageValue, f.ageUnit);
-  const ag = getAgeGroup(ageDays, ageMonths);
-  const hasCore = f.pH!=null && f.paco2!=null;
-  if(!hasCore) return {hasCore:false, ageGroup:ag};
-  const pHStatus = f.pH < ag.pHlo ? "Toan huyết" : f.pH > ag.pHhi ? "Kiềm huyết" : "Bình thường";
-  const pco2Status = f.paco2 > ag.pco2hi ? "Tăng" : f.paco2 < ag.pco2lo ? "Giảm" : "Bình thường";
-  let pfRatio=null, pfClass="—", OI=null, OIClass="—";
-  if(f.pao2!=null){
-    pfRatio = Math.round(f.pao2/(f.fio2/100));
-    pfClass = pfRatio<100? "Nặng (P/F <100)" : pfRatio<200? "Vừa (P/F 100-199)" : pfRatio<300? "Nhẹ (P/F 200-299)" : "Không đạt tiêu chuẩn oxy hóa của ARDS";
-    if(f.map!=null){
-      OI = round1(f.map*(f.fio2/100)*100/f.pao2);
-      OIClass = OI>=16? "Nặng (OI≥16)" : OI>=8? "Vừa (OI 8-<16)" : OI>=4? "Nhẹ (OI 4-<8)" : "Không đạt tiêu chuẩn PARDS theo OI";
+
+/* Phần I — đề xuất mode và cài đặt ban đầu (theo tuổi + chẩn đoán) */
+function ventComputePlan(f){
+  const ag = VENT_AGE_GROUPS[f.ageKey];
+  const d = VENT_DIAGNOSES[f.diagKey];
+  if(!ag || !d) return null;
+  const vtAvg = (d.vtMin+d.vtMax)/2;
+  const vtText = (f.weight!=null) ? round1(f.weight*vtAvg)+" mL  ("+d.vtMin+"–"+d.vtMax+" mL/kg; CN "+f.weight+" kg)" : "Thiếu dữ liệu (nhập cân nặng)";
+  const peepSuggest = Math.round((d.peepMin+d.peepMax)/2);
+  const rrSuggest = d.cat==="Obstructive" ? ag.rrMin : (d.cat==="Moderate-PARDS"||d.cat==="Severe-PARDS") ? ag.rrMax : Math.round((ag.rrMin+ag.rrMax)/2);
+  const tiSuggest = d.cat==="Obstructive" ? ag.tiMin : round2((ag.tiMin+ag.tiMax)/2);
+  const spo2Avg = (d.spo2Min+d.spo2Max)/2;
+  let fio2Suggest = 0.4;
+  if(f.fio2Now!=null && f.spo2Now!=null && f.spo2Now>0){
+    fio2Suggest = Math.min(1, Math.max(0.21, round2(f.fio2Now*(spo2Avg/f.spo2Now))));
+  }
+  const pip = peepSuggest + d.dp;
+  let pipWarning;
+  if(pip>32) pipWarning="⚠️ PIP ước tính > 32 cmH2O — vượt ngưỡng bảo vệ phổi; cân nhắc HFOV hoặc giảm Vt/driving pressure";
+  else if(pip>28) pipWarning="⚠️ PIP ước tính > 28 cmH2O — theo dõi sát Pplateau; chỉ chấp nhận nếu độ giãn nở thành ngực giảm";
+  else pipWarning="✓ PIP ước tính trong giới hạn bảo vệ phổi (≤28 cmH2O)";
+  const targetText = "pH "+d.phMin+"–"+d.phMax+" | PaCO2 "+d.paco2Min+"–"+d.paco2Max+" mmHg | PaO2 "+d.pao2Min+"–"+d.pao2Max+" mmHg | SpO2 "+d.spo2Min+"–"+d.spo2Max+"%";
+  return {ag, d, vtText, peepSuggest, rrSuggest, tiSuggest, fio2Suggest, pip, pipWarning, targetText};
+}
+
+/* Phần II — đánh giá khí máu đo được & đề xuất điều chỉnh */
+function ventAnalyzeGas(f,d){
+  if(f.pH==null) return {acidBase:"Chưa nhập khí máu"};
+  let acidBase;
+  if(f.pH<7.35 && f.paco2!=null && f.paco2>45) acidBase="Toan hô hấp";
+  else if(f.pH>7.45 && f.paco2!=null && f.paco2<35) acidBase="Kiềm hô hấp";
+  else if(f.pH<7.35 && f.hco3!=null && f.hco3<22) acidBase="Toan chuyển hóa";
+  else if(f.pH>7.45 && f.hco3!=null && f.hco3>26) acidBase="Kiềm chuyển hóa";
+  else if(f.pH>=7.35 && f.pH<=7.45) acidBase="Bình thường / đã bù trừ tốt";
+  else acidBase="Rối loạn phối hợp — cần đánh giá lâm sàng thêm";
+
+  let co2Assess="Chưa nhập PaCO2", co2Advice="—";
+  if(f.paco2!=null && d){
+    if(f.paco2>d.paco2Max){ co2Assess="PaCO2 cao hơn mục tiêu ("+d.paco2Min+"–"+d.paco2Max+" mmHg)"; co2Advice="Tăng thông khí phút: tăng tần số thở hoặc Vt/PIP (nếu dùng mode kiểm soát áp lực); loại trừ tắc đàm/lệch NKQ/xẹp phổi nếu CO2 tăng đột ngột"; }
+    else if(f.paco2<d.paco2Min){ co2Assess="PaCO2 thấp hơn mục tiêu ("+d.paco2Min+"–"+d.paco2Max+" mmHg)"; co2Advice="Giảm thông khí phút: giảm tần số thở hoặc Vt/PIP, tránh kiềm hô hấp quá mức"; }
+    else { co2Assess="PaCO2 trong mục tiêu"; co2Advice="Giữ nguyên cài đặt thông khí hiện tại"; }
+  }
+
+  let oxyAssess="Chưa nhập PaO2/SpO2", oxyAdvice="—";
+  if(d && (f.pao2!=null || f.spo2Now!=null)){
+    const low = (f.pao2!=null && f.pao2<d.pao2Min) || (f.spo2Now!=null && f.spo2Now<d.spo2Min);
+    const high = (f.pao2!=null && f.pao2>d.pao2Max) || (f.spo2Now!=null && f.spo2Now>d.spo2Max);
+    if(low){
+      oxyAssess="Oxy hóa thấp hơn mục tiêu";
+      oxyAdvice = (f.peepNow==null || f.peepNow<d.peepMax) ? "Tăng PEEP thêm 1–2 cmH2O trước; nếu chưa đủ thì tăng FiO2" : "PEEP đã gần/đạt mức tối đa khuyến nghị — tăng FiO2 hoặc cân nhắc leo thang hỗ trợ (HFOV/iNO/ECMO tùy bệnh cảnh)";
+    } else if(high){
+      oxyAssess="Oxy hóa cao hơn mục tiêu";
+      oxyAdvice="Giảm FiO2 trước (mục tiêu FiO2 ≤0.6 trước khi giảm PEEP), tránh wean PEEP quá nhanh gây xẹp phổi";
+    } else {
+      oxyAssess="Oxy hóa trong mục tiêu";
+      oxyAdvice="Giữ nguyên cài đặt oxy hóa hiện tại";
     }
   }
-  return {hasCore:true, ageGroup:ag, pHStatus, pco2Status, pfRatio, pfClass, OI, OIClass};
+  return {acidBase, co2Assess, co2Advice, oxyAssess, oxyAdvice};
 }
-function ventAdviceText(f,g){
-  if(!g.hasCore) return {ventAdv:"Nhập đủ pH và PaCO2 để xem gợi ý thông khí.", oxyAdv:"—"};
-  let ventAdv;
-  if(g.pco2Status==="Tăng" && f.pH<7.30){
-    ventAdv="PaCO2 tăng kèm pH<7.30 → cân nhắc TĂNG thông khí phút (tăng tần số hoặc Vt nếu đang hạn chế), theo dõi Driving Pressure <15 cmH2O. Nếu PARDS và huyết động/áp lực nội sọ cho phép, permissive hypercapnia đến pH 7.20-7.25 được chấp nhận thay vì tăng Vt gây chấn thương phổi.";
-  } else if(g.pco2Status==="Giảm" && f.pH>7.45){
-    ventAdv="PaCO2 giảm kèm pH>7.45 (tăng thông khí) → cân nhắc GIẢM tần số/Vt nếu đang thở máy chủ động; nếu bệnh nhân tự thở nhanh do nguyên nhân khác (đau, sốt, toan chuyển hoá), điều trị nguyên nhân nền trước khi giảm hỗ trợ hô hấp.";
-  } else {
-    ventAdv="PaCO2 hiện phù hợp với pH đo được — chưa cần điều chỉnh thông khí phút theo dữ liệu này.";
-  }
-  let oxyAdv;
-  const pfSev = g.pfClass && (g.pfClass.includes("Nặng")||g.pfClass.includes("Vừa"));
-  const oiSev = g.OIClass && (g.OIClass.includes("Nặng")||g.OIClass.includes("Vừa"));
-  if(pfSev || oiSev){
-    oxyAdv="P/F hoặc Oxygenation Index ở mức Vừa/Nặng (PARDS) → ưu tiên TĂNG PEEP theo bảng PEEP/FiO2 trước khi tăng thêm FiO2 nếu FiO2 đã ≥50-60%; cân nhắc tư thế nằm sấp (prone) nếu PARDS vừa-nặng kéo dài; hội chẩn ICU.";
-  } else if(f.spo2!=null && f.spo2<92){
-    oxyAdv="SpO2 <92% → tăng FiO2/mức hỗ trợ oxy theo bảng PEEP/FiO2; mục tiêu SpO2 92-97% (PALICC), tránh để <88% hoặc giữ >97% kéo dài không cần thiết.";
-  } else if(f.support==="Thở máy xâm lấn" && f.fio2!=null && f.fio2<=40){
-    oxyAdv="FiO2 ≤40% và oxy hoá ổn định → có thể xem xét giảm dần FiO2/PEEP và đối chiếu tiêu chuẩn cai máy ở tab Kế hoạch.";
-  } else if(f.support==="Khí trời"){
-    oxyAdv="Đang khí trời, chưa có dấu hiệu cần hỗ trợ oxy thêm theo dữ liệu hiện tại.";
-  } else {
-    oxyAdv="Oxy hoá hiện chưa có dấu hiệu cần tăng hỗ trợ cấp — tiếp tục theo dõi SpO2/PaO2.";
-  }
-  return {ventAdv, oxyAdv};
-}
+
 function renderVent(){
   const f=getVentValues();
-  const g=ventAnalyze(f);
-  const adv=ventAdviceText(f,g);
+  const ag = VENT_AGE_GROUPS[f.ageKey];
+  const d = VENT_DIAGNOSES[f.diagKey];
+  const plan = ventComputePlan(f);
+  const gas = ventAnalyzeGas(f,d);
+
   const chipParts=[];
   if(f.name) chipParts.push(f.name);
-  if(f.ageValue) chipParts.push(f.ageValue+" "+f.ageUnit.toLowerCase());
   if(f.weight) chipParts.push(f.weight+"kg");
   document.getElementById('patientChip').textContent = chipParts.length? "Thở máy — "+chipParts.join(" · ") : "Thở máy — chưa có dữ liệu bệnh nhân";
-  document.getElementById('vAgeGroup').textContent = g.ageGroup.name;
-  document.getElementById('vCurrentSupport').textContent = f.support || "—";
-  document.getElementById('vCurrentFioMap').textContent = "FiO2 "+(f.fio2!=null? f.fio2+"%":"—")+(f.map!=null? " · MAP "+f.map+" cmH2O":"");
-  document.getElementById('vPHPaco2').innerHTML = g.hasCore? (f.pH+" / "+f.paco2+" mmHg — "+sevChip(g.pHStatus)+" "+sevChip(g.pco2Status)) : "—";
-  document.getElementById('vPF').innerHTML = g.pfRatio==null? g.pfClass : g.pfRatio+" — "+sevChip(g.pfClass);
-  document.getElementById('vOI').innerHTML = g.OI==null? g.OIClass : g.OI+" — "+sevChip(g.OIClass);
-  document.getElementById('vVentilationAdvice').textContent = adv.ventAdv;
-  document.getElementById('vOxygenAdvice').textContent = adv.oxyAdv;
+
+  document.getElementById('vClassAgeGroup').textContent = ag? ag.label : "—";
+  document.getElementById('vClassDiagnosis').textContent = d? d.label : "—";
+  document.getElementById('vPHMeasured').textContent = f.pH!=null? f.pH : "—";
+  document.getElementById('vPaco2Measured').textContent = f.paco2!=null? f.paco2 : "—";
+  document.getElementById('vPao2Measured').textContent = f.pao2!=null? f.pao2 : "—";
+  document.getElementById('vAcidBaseClass').innerHTML = sevChip(gas.acidBase);
+  document.getElementById('vCO2Assessment').innerHTML = gas.co2Assess? sevChip(gas.co2Assess) : "—";
+  document.getElementById('vOxyAssessment').innerHTML = gas.oxyAssess? sevChip(gas.oxyAssess) : "—";
+
+  if(plan){
+    document.getElementById('vModeSuggest').textContent = plan.d.mode;
+    document.getElementById('vVtSuggest').textContent = plan.vtText;
+    document.getElementById('vPeepSuggest').textContent = plan.peepSuggest;
+    document.getElementById('vRRSuggest').textContent = plan.rrSuggest;
+    document.getElementById('vTiSuggest').textContent = plan.tiSuggest;
+    document.getElementById('vFio2Suggest').textContent = plan.fio2Suggest;
+    document.getElementById('vPipEstimate').textContent = plan.pip+" cmH2O";
+    document.getElementById('vPipWarning').textContent = plan.pipWarning;
+    document.getElementById('vTargetGas').textContent = plan.targetText;
+    document.getElementById('vClinicalNote').textContent = plan.d.note;
+  }
+  document.getElementById('vCO2Advice').textContent = gas.co2Advice && gas.co2Advice!=="—" ? gas.co2Advice : "Nhập pH và PaCO2 ở tab Nhập liệu để xem đề xuất điều chỉnh thông khí.";
+  document.getElementById('vOxyAdvice').textContent = gas.oxyAdvice && gas.oxyAdvice!=="—" ? gas.oxyAdvice : "Nhập PaO2 và/hoặc SpO2 ở tab Nhập liệu để xem đề xuất điều chỉnh oxy hóa.";
 }
+const VENT_FIELDS=["ventName","ventAgeGroup","ventWeight","ventDiagnosis","ventPH","ventPaco2","ventPao2","ventHco3","ventSpo2Now","ventFio2Now","ventModeNow","ventPeepNow","ventPipNow","ventRRNow"];
 VENT_FIELDS.forEach(id=>{
   const el=document.getElementById(id);
   el.addEventListener('input', renderVent);
