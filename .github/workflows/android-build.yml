@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,3 +44,16 @@ jobs:
           name: khi-mau-nhi-khoa-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: Rename APK with run number
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/khi-mau-nhi-khoa-${{ github.run_number }}.apk
+
+      - name: Publish release with APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "build-${{ github.run_number }}" \
+            "android/app/build/outputs/apk/debug/khi-mau-nhi-khoa-${{ github.run_number }}.apk" \
+            --title "Build ${{ github.run_number }}" \
+            --notes "Debug APK built automatically from commit ${{ github.sha }}" \
+            --repo "${{ github.repository }}"
