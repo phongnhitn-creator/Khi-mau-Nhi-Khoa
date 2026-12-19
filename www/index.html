@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Khí máu Nhi khoa</title>
+<meta name="claude:search" content="Ứng dụng di động phân tích khí máu nhi khoa: nhập tuổi, bối cảnh lâm sàng và kết quả khí máu/điện giải, nhận chẩn đoán toan-kiềm tự động và danh sách xử trí cụ thể được đánh dấu phù hợp. Giao diện dạng thẻ, điều hướng bằng thanh tab dưới cùng như app điện thoại, có ca mẫu toan ceton (DKA) dựng sẵn. Còn gọi là: công cụ ABG nhi, máy tính khí máu, bộ tính toan kiềm trẻ em.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#F6F4EE;
+  --surface:#FFFFFF;
+  --surface-2:#EFEBE1;
+  --ink:#1B2220;
+  --ink-dim:#5C655F;
+  --line:#DCD5C6;
+  --accent:#0E6E5C;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E3F1EB;
+  --good:#2E7D4F;
+  --good-soft:#E6F4EA;
+  --warn:#9C6B14;
+  --warn-soft:#FBF0DC;
+  --crit:#AE2E22;
+  --crit-soft:#FBE8E5;
+  --font-display:'Fraunces',serif;
+  --font-body:'Public Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14191A; --surface:#1C2322; --surface-2:#222A28;
+    --ink:#ECEEEA; --ink-dim:#9BA69E; --line:#2E3634;
+    --accent:#52D1AF; --accent-ink:#0B1715; --accent-soft:#163A32;
+    --good:#6FCB8D; --good-soft:#163522;
+    --warn:#E3B354; --warn-soft:#3A2D12;
+    --crit:#F2897C; --crit-soft:#3B1C17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14191A; --surface:#1C2322; --surface-2:#222A28;
+  --ink:#ECEEEA; --ink-dim:#9BA69E; --line:#2E3634;
+  --accent:#52D1AF; --accent-ink:#0B1715; --accent-soft:#163A32;
+  --good:#6FCB8D; --good-soft:#163522;
+  --warn:#E3B354; --warn-soft:#3A2D12;
+  --crit:#F2897C; --crit-soft:#3B1C17;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); -webkit-font-smoothing:antialiased;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  font-variant-numeric: tabular-nums;
+}
+h1,h2,h3{font-family:var(--font-display); text-wrap:balance; margin:0;}
+::selection{background:var(--accent); color:var(--accent-ink);}
+
+/* ============ APP BAR ============ */
+.appbar{
+  position:sticky; top:0; z-index:20;
+  background:var(--surface); border-bottom:1px solid var(--line);
+  padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+}
+.appbar h1{font-size:1.3rem; font-weight:600; color:var(--ink); letter-spacing:.2px;}
+.appbar p{margin:2px 0 0; font-size:.78rem; color:var(--ink-dim);}
+.appbar-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.theme-btn{
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex:none;
+}
+.theme-btn svg{width:17px; height:17px;}
+
+/* ============ LAYOUT ============ */
+main{max-width:640px; margin:0 auto; padding:14px 16px 24px;}
+.panel{display:none;}
+.panel.active{display:block;}
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:16px; margin-bottom:14px;
+}
+.card h2{font-size:1.02rem; font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.card h2 .idx{
+  font-family:var(--font-mono); font-size:.72rem; background:var(--accent-soft); color:var(--accent);
+  border-radius:6px; padding:2px 7px; font-weight:600;
+}
+.section-label{
+  font-size:.72rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+  color:var(--accent); margin: 18px 2px 8px;
+}
+.section-label:first-child{margin-top:2px;}
+
+/* field grid */
+.field-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 12px;}
+.field{display:flex; flex-direction:column; gap:4px;}
+.field.full{grid-column:1 / -1;}
+.field label{font-size:.73rem; color:var(--ink-dim); font-weight:600;}
+.field .hint{font-size:.68rem; color:var(--ink-dim); font-style:italic;}
+input,select,textarea{
+  font-family:var(--font-body); font-size:.92rem; color:var(--ink);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:9px;
+  padding:9px 10px; width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:1px;}
+@media (max-width:420px){ .field-grid{grid-template-columns:1fr;} }
+
+/* buttons */
+.btnrow{display:flex; gap:10px; flex-wrap:wrap; margin:4px 0 6px;}
+button.btn{
+  font-family:var(--font-body); font-weight:600; font-size:.85rem; cursor:pointer;
+  border-radius:10px; padding:10px 16px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+}
+button.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+
+/* chips / badges */
+.chip{
+  display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:700;
+  border-radius:999px; padding:4px 11px;
+}
+.chip.good{background:var(--good-soft); color:var(--good);}
+.chip.warn{background:var(--warn-soft); color:var(--warn);}
+.chip.crit{background:var(--crit-soft); color:var(--crit);}
+.chip.neutral{background:var(--surface-2); color:var(--ink-dim); border:1px solid var(--line);}
+
+.diag-hero{
+  background:var(--accent-soft); border:1px solid var(--accent); border-radius:14px;
+  padding:16px; margin-bottom:14px;
+}
+.diag-hero .label{font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:6px;}
+.diag-hero .value{font-family:var(--font-display); font-size:1.18rem; font-weight:600; line-height:1.35; color:var(--ink);}
+
+.kv{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:.88rem;}
+.kv:last-child{border-bottom:none;}
+.kv .k{color:var(--ink-dim);}
+.kv .v{font-family:var(--font-mono); font-weight:600; text-align:right;}
+
+.note{font-size:.82rem; color:var(--ink-dim); line-height:1.5; margin-top:8px;}
+.explain{font-size:.86rem; line-height:1.55; margin-top:6px;}
+
+/* management cards */
+.mgmt-card{
+  border:1px solid var(--line); border-left:4px solid var(--line); border-radius:12px;
+  padding:13px 14px; margin-bottom:11px; background:var(--surface);
+}
+.mgmt-card.applies{border-left-color:var(--good); background:var(--good-soft);}
+.mgmt-card .mg-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px;}
+.mgmt-card h3{font-size:.95rem; font-weight:700; line-height:1.3;}
+.mgmt-card .body{font-size:.84rem; line-height:1.6; white-space:pre-line;}
+.mgmt-card .body b{color:var(--ink);}
+
+.warnbanner{
+  background:var(--crit-soft); border:1px solid var(--crit); color:var(--crit);
+  border-radius:12px; padding:13px 14px; font-size:.82rem; line-height:1.55; font-weight:600;
+}
+
+/* reference table */
+table.reftab{width:100%; border-collapse:collapse; font-size:.78rem;}
+table.reftab th,table.reftab td{border:1px solid var(--line); padding:6px 7px; text-align:center;}
+table.reftab th{background:var(--surface-2); font-weight:700;}
+.scrollx{overflow-x:auto;}
+.formula-row{border-bottom:1px solid var(--line); padding:9px 0;}
+.formula-row:last-child{border-bottom:none;}
+.formula-row .fname{font-weight:700; font-size:.85rem;}
+.formula-row .fexpr{font-family:var(--font-mono); font-size:.8rem; color:var(--accent); margin:3px 0;}
+.formula-row .fsrc{font-size:.72rem; color:var(--ink-dim);}
+
+/* bottom tab bar */
+.tabbar{
+  position:fixed; bottom:0; left:0; right:0; z-index:30;
+  background:var(--surface); border-top:1px solid var(--line);
+  display:flex; padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar a{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:9px 2px 8px; text-decoration:none; color:var(--ink-dim); font-size:.66rem; font-weight:600;
+}
+.tabbar a svg{width:21px; height:21px;}
+.tabbar a.active{color:var(--accent);}
+.tabbar a.active svg{filter:none;}
+
+.toprule{height:3px; background:var(--accent); border-radius:3px; width:36px; margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-row">
+    <div>
+      <h1>Khí máu Nhi khoa</h1>
+      <p id="patientChip">Chưa có dữ liệu bệnh nhân</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối" type="button">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.3M12 19.2v2.3M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.4 19.6l1.6-1.6M18 6l1.6-1.6"></path></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== PANEL: NHẬP LIỆU ===================== -->
+<section class="panel" id="panel-input">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>Công cụ hỗ trợ, không thay thế thăm khám</h2>
+    <p class="note">Nhập thông tin bệnh nhân, bối cảnh lâm sàng và kết quả khí máu bên dưới. Sheet “Kết quả” và “Xử trí” sẽ tự cập nhật theo thời gian thực. Mọi liều thuốc phải được bác sĩ điều trị xác nhận lại trước khi áp dụng.</p>
+    <div class="btnrow">
+      <button class="btn" type="button" id="btnDemo">Tải ca mẫu DKA</button>
+      <button class="btn" type="button" id="btnReset">Xoá trắng</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="idx">I</span>Thông tin bệnh nhân</h2>
+    <div class="field-grid">
+      <div class="field full"><label for="patientName">Họ và tên</label><input id="patientName" type="text" autocomplete="off"></div>
+      <div class="field"><label for="patientId">Mã bệnh án / ID</label><input id="patientId" type="text" autocomplete="off"></div>
+      <div class="field"><label for="sex">Giới tính</label>
+        <select id="sex"><option>Nam</option><option>Nữ</option></select>
+      </div>
+      <div class="field"><label for="ageValue">Tuổi (số)</label><input id="ageValue" type="number" step="any" min="0"></div>
+      <div class="field"><label for="ageUnit">Đơn vị tuổi</label>
+        <select id="ageUnit"><option>Ngày</option><option selected>Tháng</option><option>Năm</option></select>
+      </div>
+      <div class="field"><label for="weightKg">Cân nặng (kg)</label><input id="weightKg" type="number" step="0.1" min="0"></div>
+      <div class="field full"><label for="diagnosisText">Chẩn đoán / lý do chỉ định khí máu</label><input id="diagnosisText" type="text"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="idx">II</span>Bối cảnh lâm sàng</h2>
+    <div class="field-grid">
+      <div class="field"><label for="sampleType">Loại mẫu khí máu</label>
+        <select id="sampleType"><option>Động mạch</option><option selected>Tĩnh mạch</option><option>Mao mạch</option></select>
+      </div>
+      <div class="field"><label for="respSupport">Hỗ trợ hô hấp</label>
+        <select id="respSupport"><option selected>Khí trời</option><option>Oxy gọng kính/mask</option><option>NCPAP/NIV</option><option>Thở máy xâm lấn</option></select>
+      </div>
+      <div class="field"><label for="fio2">FiO2 (%)</label><input id="fio2" type="number" min="21" max="100"></div>
+      <div class="field"><label for="map">MAP (cmH2O) <span class="hint">- nếu thở máy</span></label><input id="map" type="number" step="0.1"></div>
+      <div class="field"><label for="temp">Nhiệt độ (°C)</label><input id="temp" type="number" step="0.1"></div>
+      <div class="field"><label for="hr">Mạch (lần/phút)</label><input id="hr" type="number"></div>
+      <div class="field"><label for="rr">Nhịp thở (lần/phút)</label><input id="rr" type="number"></div>
+      <div class="field"><label for="spo2">SpO2 (%)</label><input id="spo2" type="number" min="0" max="100"></div>
+      <div class="field"><label for="sbp">HA tâm thu (mmHg)</label><input id="sbp" type="number"></div>
+      <div class="field"><label for="crt">CRT (giây)</label><input id="crt" type="number" step="0.5"></div>
+      <div class="field"><label for="consciousness">Tri giác</label>
+        <select id="consciousness"><option selected>Tỉnh táo</option><option>Lừ đừ/kích thích</option><option>Hôn mê</option></select>
+      </div>
+      <div class="field"><label for="dehydration">Mức độ mất nước</label>
+        <select id="dehydration"><option selected>Không mất nước</option><option>Nhẹ (&lt;5%)</option><option>Trung bình (5-9%)</option><option>Nặng (≥10%)</option></select>
+      </div>
+      <div class="field"><label for="kussmaul">Thở Kussmaul</label>
+        <select id="kussmaul"><option selected>Không</option><option>Có</option></select>
+      </div>
+      <div class="field"><label for="edema">Phù</label>
+        <select id="edema"><option selected>Không</option><option>Có</option></select>
+      </div>
+      <div class="field"><label for="seizure">Co giật/tri giác xấu đi</label>
+        <select id="seizure"><option selected>Không</option><option>Có</option></select>
+      </div>
+      <div class="field full"><label for="onset">Nếu rối loạn hô hấp: khởi phát</label>
+        <select id="onset"><option selected>Không rõ/Không áp dụng</option><option>Cấp tính (&lt;24-48h)</option><option>Mạn tính (&gt;3-5 ngày)</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="idx">III</span>Khí máu &amp; sinh hoá</h2>
+    <div class="field-grid">
+      <div class="field"><label for="pH">pH</label><input id="pH" type="number" step="0.01"></div>
+      <div class="field"><label for="paco2">PaCO2 (mmHg)</label><input id="paco2" type="number" step="0.1"></div>
+      <div class="field"><label for="hco3">HCO3- (mmol/L)</label><input id="hco3" type="number" step="0.1"></div>
+      <div class="field"><label for="be">Base Excess (mmol/L)</label><input id="be" type="number" step="0.1"></div>
+      <div class="field"><label for="pao2">PaO2 (mmHg) <span class="hint">- cần mẫu ĐM</span></label><input id="pao2" type="number" step="0.1"></div>
+      <div class="field"><label for="na">Na+ (mmol/L)</label><input id="na" type="number" step="0.1"></div>
+      <div class="field"><label for="k">K+ (mmol/L)</label><input id="k" type="number" step="0.1"></div>
+      <div class="field"><label for="cl">Cl- (mmol/L)</label><input id="cl" type="number" step="0.1"></div>
+      <div class="field"><label for="glucose">Glucose (mg/dL)</label><input id="glucose" type="number"></div>
+      <div class="field"><label for="lactate">Lactate (mmol/L)</label><input id="lactate" type="number" step="0.1"></div>
+      <div class="field"><label for="albumin">Albumin (g/dL) <span class="hint">- để trống nếu không có</span></label><input id="albumin" type="number" step="0.1"></div>
+      <div class="field"><label for="ketone">Ceton (mmol/L hoặc +/++/+++)</label><input id="ketone" type="text"></div>
+      <div class="field"><label for="creatinine">Creatinine (mg/dL)</label><input id="creatinine" type="number" step="0.01"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PANEL: KẾT QUẢ ===================== -->
+<section class="panel" id="panel-results">
+  <div class="diag-hero">
+    <div class="label">Chẩn đoán rối loạn tiên phát</div>
+    <div class="value" id="rDiagnosis">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Đánh giá từng thành phần</h2>
+    <div class="kv"><span class="k">Nhóm tuổi tham chiếu</span><span class="v" id="rAgeGroup">—</span></div>
+    <div class="kv"><span class="k">pH</span><span class="v" id="rPHstat">—</span></div>
+    <div class="kv"><span class="k">PaCO2</span><span class="v" id="rPCO2stat">—</span></div>
+    <div class="kv"><span class="k">HCO3-</span><span class="v" id="rHCO3stat">—</span></div>
+    <div class="kv"><span class="k">Mức độ nặng (theo pH)</span><span class="v" id="rSeverity">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Bù trừ (Winter &amp; công thức liên quan)</h2>
+    <div class="kv"><span class="k">PaCO2 kỳ vọng (toan CH)</span><span class="v" id="rWinter">—</span></div>
+    <div class="kv"><span class="k">PaCO2 kỳ vọng (kiềm CH)</span><span class="v" id="rMetAlk">—</span></div>
+    <div class="kv"><span class="k">HCO3 kỳ vọng (toan HH cấp/mạn)</span><span class="v" id="rRespAcidExp">—</span></div>
+    <div class="kv"><span class="k">HCO3 kỳ vọng (kiềm HH cấp/mạn)</span><span class="v" id="rRespAlkExp">—</span></div>
+    <p class="explain" id="rCompensation">—</p>
+  </div>
+
+  <div class="card">
+    <h2>Khoảng trống Anion (AG)</h2>
+    <div class="kv"><span class="k">AG đo được</span><span class="v" id="rAG">—</span></div>
+    <div class="kv"><span class="k">AG hiệu chỉnh Albumin</span><span class="v" id="rAGcorr">—</span></div>
+    <div class="kv"><span class="k">Đánh giá AG</span><span class="v" id="rAGstatus">—</span></div>
+    <div class="kv"><span class="k">Delta Gap / Delta Ratio</span><span class="v" id="rDelta">—</span></div>
+    <p class="explain" id="rDeltaExplain">—</p>
+  </div>
+
+  <div class="card">
+    <h2>Các chỉ số khác</h2>
+    <div class="kv"><span class="k">Natri hiệu chỉnh đường huyết</span><span class="v" id="rNaCorr">—</span></div>
+    <div class="kv"><span class="k">A-a gradient / kỳ vọng tuổi</span><span class="v" id="rAa">—</span></div>
+    <div class="kv"><span class="k">PaO2/FiO2 (P/F)</span><span class="v" id="rPF">—</span></div>
+    <div class="kv"><span class="k">Oxygenation Index (OI)</span><span class="v" id="rOI">—</span></div>
+    <div class="kv"><span class="k">Lactate</span><span class="v" id="rLactate">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>DKA · Kali · Huyết động</h2>
+    <div class="kv"><span class="k">Nghi ngờ DKA</span><span class="v" id="rDKA">—</span></div>
+    <div class="kv"><span class="k">Mức độ DKA (ISPAD 2022)</span><span class="v" id="rDKAsev">—</span></div>
+    <div class="kv"><span class="k">Kali máu</span><span class="v" id="rKali">—</span></div>
+    <div class="kv"><span class="k">Huyết động/tưới máu</span><span class="v" id="rHemo">—</span></div>
+  </div>
+</section>
+
+<!-- ===================== PANEL: XỬ TRÍ ===================== -->
+<section class="panel" id="panel-management">
+  <div class="card">
+    <h2>Bảng đề xuất xử trí</h2>
+    <p class="note">Thẻ tô <b style="color:var(--good)">xanh lá</b> = áp dụng cho ca bệnh hiện tại, dựa trên dữ liệu vừa nhập. Vẫn cần bác sĩ điều trị xác nhận lại trước khi thực hiện.</p>
+  </div>
+  <div id="mgmtList"></div>
+  <div class="warnbanner">
+    Đây là công cụ hỗ trợ tính toán và gợi ý, KHÔNG thay thế thăm khám lâm sàng trực tiếp. Mọi liều insulin, kali, bicarbonate, dịch truyền phải được bác sĩ xác nhận theo cân nặng, chức năng thận/tim và đáp ứng điều trị thực tế. Với trẻ sơ sinh hoặc bệnh nền phức tạp (tim bẩm sinh, bệnh thận mạn, bệnh chuyển hoá di truyền), cần hội chẩn chuyên khoa sớm, không áp dụng máy móc các ngưỡng chuẩn.
+  </div>
+</section>
+
+<!-- ===================== PANEL: THAM CHIẾU ===================== -->
+<section class="panel" id="panel-reference">
+  <div class="card">
+    <h2>Giá trị bình thường theo tuổi</h2>
+    <div class="scrollx">
+      <table class="reftab">
+        <thead><tr><th>Nhóm tuổi</th><th>pH</th><th>PaCO2</th><th>HCO3</th><th>BE</th><th>PaO2</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">Sơ sinh (0-28 ngày)</td><td>7.29-7.45</td><td>27-41</td><td>13-22</td><td>-10 to -2</td><td>50-80</td></tr>
+          <tr><td style="text-align:left">Nhũ nhi (1th-1t)</td><td>7.34-7.46</td><td>30-40</td><td>18-24</td><td>-7 to -1</td><td>80-100</td></tr>
+          <tr><td style="text-align:left">Trẻ em (1-16t)</td><td>7.35-7.45</td><td>35-45</td><td>22-26</td><td>-4 to +2</td><td>80-100</td></tr>
+          <tr><td style="text-align:left">VTN/Người lớn (&gt;16t)</td><td>7.35-7.45</td><td>35-45</td><td>22-27</td><td>-3 to +3</td><td>80-100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Nguồn: Children's Minnesota Lab Reference (ABG); Petty J. 2013 Neonatal unit blood gas interpretation; Nelson Textbook of Pediatrics.</p>
+  </div>
+
+  <div class="card">
+    <h2>Anion Gap &amp; Lactate</h2>
+    <div class="kv"><span class="k">AG bình thường</span><span class="v">8 - 16 mmol/L</span></div>
+    <div class="kv"><span class="k">AG tăng</span><span class="v">&gt; 16 mmol/L</span></div>
+    <div class="kv"><span class="k">Lactate bình thường</span><span class="v">0.5 - 1.6 mmol/L</span></div>
+    <div class="kv"><span class="k">Lactate theo dõi sát</span><span class="v">2 - 4 mmol/L</span></div>
+    <div class="kv"><span class="k">Lactate nặng</span><span class="v">&gt; 4 mmol/L</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Công thức sử dụng</h2>
+    <div id="formulaList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Phân độ nặng &amp; DKA (ISPAD 2022)</h2>
+    <div class="kv"><span class="k">Toan CH nhẹ</span><span class="v">pH 7.30-7.35</span></div>
+    <div class="kv"><span class="k">Toan CH trung bình</span><span class="v">pH 7.15-7.29</span></div>
+    <div class="kv"><span class="k">Toan CH nặng</span><span class="v">pH &lt;7.15</span></div>
+    <div class="kv"><span class="k">DKA nhẹ</span><span class="v">pH&lt;7.3 hoặc HCO3&lt;15</span></div>
+    <div class="kv"><span class="k">DKA trung bình</span><span class="v">pH&lt;7.2 hoặc HCO3&lt;10</span></div>
+    <div class="kv"><span class="k">DKA nặng</span><span class="v">pH&lt;7.1 hoặc HCO3&lt;5</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Tài liệu tham khảo chính</h2>
+    <p class="note">
+      1. ISPAD Clinical Practice Consensus Guidelines 2022: Diabetic ketoacidosis and hyperglycemic hyperosmolar state. Pediatric Diabetes 2022.<br>
+      2. CPS — Current recommendations for management of paediatric diabetic ketoacidosis, 2021.<br>
+      3. PALICC (Pediatric Acute Lung Injury Consensus Conference) 2015 — Pediatric ARDS &amp; oxygenation index.<br>
+      4. LITFL — Respiratory Compensation in Metabolic Disorders; Winters' formula.<br>
+      5. Children's Minnesota Laboratory — Arterial Blood Gas reference intervals by age.<br>
+      6. Alexander RT, Bitzan M. Renal Tubular Acidosis. Pediatric Clinics of North America.<br>
+      7. NCBI StatPearls — Sodium Bicarbonate therapy indications &amp; dosing.<br>
+      8. PALS (Pediatric Advanced Life Support) — American Heart Association.<br>
+      9. MSD Manual Professional — Renal Tubular Acidosis; Winter's Formula.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <a href="#input" data-tab="input">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+    Nhập liệu
+  </a>
+  <a href="#results" data-tab="results">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"></path></svg>
+    Kết quả
+  </a>
+  <a href="#management" data-tab="management">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="m9 13 2 2 4-4"></path></svg>
+    Xử trí
+  </a>
+  <a href="#reference" data-tab="reference">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>
+    Tham chiếu
+  </a>
+</nav>
+
+<script>
+/* ============================================================
+   THEME TOGGLE
+============================================================ */
+(function(){
+  const root=document.documentElement;
+  const sunPath='<circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.3M12 19.2v2.3M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.4 19.6l1.6-1.6M18 6l1.6-1.6"></path>';
+  const moonPath='<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>';
+  const btn=document.getElementById('themeBtn'), icon=document.getElementById('themeIcon');
+  function apply(mode){
+    if(mode==='dark'||mode==='light') root.setAttribute('data-theme',mode); else root.removeAttribute('data-theme');
+    const dark = mode==='dark' || (mode!=='light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    icon.innerHTML = dark? moonPath : sunPath;
+  }
+  let saved=null;
+  try{saved=localStorage.getItem('abg-theme');}catch(e){}
+  apply(saved);
+  btn.addEventListener('click',()=>{
+    const dark = root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const next = dark? 'light':'dark';
+    apply(next);
+    try{localStorage.setItem('abg-theme',next);}catch(e){}
+  });
+})();
+
+/* ============================================================
+   TAB ROUTING
+============================================================ */
+const TABS=['input','results','management','reference'];
+function showTab(name){
+  if(!TABS.includes(name)) name='input';
+  TABS.forEach(t=>{
+    document.getElementById('panel-'+t).classList.toggle('active', t===name);
+  });
+  document.querySelectorAll('.tabbar a').forEach(a=>{
+    a.classList.toggle('active', a.dataset.tab===name);
+  });
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', ()=> showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1) || 'input');
+
+/* ============================================================
+   REFERENCE DATA
+============================================================ */
+const AGE_TABLE=[
+  {name:"Sơ sinh (0-28 ngày)",  pHlo:7.29,pHhi:7.45, pco2lo:27,pco2hi:41, hco3lo:13,hco3hi:22, belo:-10,behi:-2, pao2:"50-80"},
+  {name:"Nhũ nhi (1 tháng-1 tuổi)", pHlo:7.34,pHhi:7.46, pco2lo:30,pco2hi:40, hco3lo:18,hco3hi:24, belo:-7,behi:-1, pao2:"80-100"},
+  {name:"Trẻ em (1-16 tuổi)",  pHlo:7.35,pHhi:7.45, pco2lo:35,pco2hi:45, hco3lo:22,hco3hi:26, belo:-4,behi:2, pao2:"80-100"},
+  {name:"Vị thành niên/Người lớn (>16 tuổi)", pHlo:7.35,pHhi:7.45, pco2lo:35,pco2hi:45, hco3lo:22,hco3hi:27, belo:-3,behi:3, pao2:"80-100"},
+];
+function getAgeGroup(ageDays, ageMonths){
+  if(ageDays<=28) return AGE_TABLE[0];
+  if(ageMonths<12) return AGE_TABLE[1];
+  if(ageMonths<192) return AGE_TABLE[2];
+  return AGE_TABLE[3];
+}
+const FORMULAS=[
+ ["Toan chuyển hóa → PaCO2 kỳ vọng (Winter)","PaCO2 kỳ vọng = 1.5 × HCO3 + 8 (± 2)","Winters RW; LITFL"],
+ ["Kiềm chuyển hóa → PaCO2 kỳ vọng","PaCO2 kỳ vọng = 0.7 × (HCO3-24) + 40 (± 5), tối đa ~55","LITFL; MDCalc"],
+ ["Toan hô hấp CẤP → HCO3 kỳ vọng","HCO3 kỳ vọng = 24 + (PaCO2-40)/10 × 1","1 mmol/L mỗi 10 mmHg PaCO2 tăng cấp"],
+ ["Toan hô hấp MẠN → HCO3 kỳ vọng","HCO3 kỳ vọng = 24 + (PaCO2-40)/10 × 3.5","3-4 mmol/L mỗi 10 mmHg PaCO2 tăng mạn"],
+ ["Kiềm hô hấp CẤP → HCO3 kỳ vọng","HCO3 kỳ vọng = 24 - (40-PaCO2)/10 × 2","2 mmol/L mỗi 10 mmHg PaCO2 giảm cấp"],
+ ["Kiềm hô hấp MẠN → HCO3 kỳ vọng","HCO3 kỳ vọng = 24 - (40-PaCO2)/10 × 5","4-5 mmol/L mỗi 10 mmHg PaCO2 giảm mạn"],
+ ["Anion Gap","AG = Na+ - (Cl- + HCO3-)","Công thức kinh điển"],
+ ["AG hiệu chỉnh Albumin","AGhc = AG + 2.5 × (4 - Albumin g/dL)","Figge J. et al"],
+ ["Delta Ratio","(AGhc - 12) / (24 - HCO3 đo được)","Dùng khi AG tăng"],
+ ["Natri hiệu chỉnh đường huyết","Na hc = Na + 1.6 × (Glucose mg/dL - 100)/100","Katz MA 1973"],
+ ["A-a gradient","[FiO2×(760-47) - PaCO2/0.8] - PaO2","Công thức khí phế nang chuẩn"],
+ ["A-a kỳ vọng theo tuổi","≈ (Tuổi năm / 4) + 4 mmHg","Khí trời"],
+ ["P/F ratio","PaO2 / FiO2 (thập phân)","Nhẹ 200-300·Vừa 100-200·Nặng <100"],
+ ["Oxygenation Index","OI = MAP × FiO2 × 100 / PaO2","PALICC 2015: Nhẹ 4-<8·Vừa 8-<16·Nặng ≥16"],
+];
+(function(){
+  const box=document.getElementById('formulaList');
+  box.innerHTML = FORMULAS.map(f=>`<div class="formula-row"><div class="fname">${f[0]}</div><div class="fexpr">${f[1]}</div><div class="fsrc">${f[2]}</div></div>`).join('');
+})();
+
+/* ============================================================
+   FORM I/O
+============================================================ */
+const FIELD_IDS=["patientName","patientId","sex","ageValue","ageUnit","weightKg","diagnosisText",
+ "sampleType","respSupport","fio2","map","temp","hr","rr","spo2","sbp","crt","consciousness",
+ "dehydration","kussmaul","edema","seizure","onset",
+ "pH","paco2","hco3","be","pao2","na","k","cl","glucose","lactate","albumin","ketone","creatinine"];
+
+const DEMO={
+  patientName:"", patientId:"", sex:"Nam", ageValue:24, ageUnit:"Tháng", weightKg:12,
+  diagnosisText:"Toan ceton do đái tháo đường (DKA)",
+  sampleType:"Tĩnh mạch", respSupport:"Khí trời", fio2:21, map:"", temp:37.2, hr:130, rr:32, spo2:98, sbp:95, crt:3,
+  consciousness:"Lừ đừ/kích thích", dehydration:"Trung bình (5-9%)", kussmaul:"Có", edema:"Không", seizure:"Không",
+  onset:"Không rõ/Không áp dụng",
+  pH:7.18, paco2:19, hco3:7.0, be:-19, pao2:"", na:132, k:4.8, cl:96, glucose:486, lactate:1.8, albumin:"", ketone:"5.2", creatinine:0.8
+};
+const BLANK={
+  patientName:"", patientId:"", sex:"Nam", ageValue:"", ageUnit:"Tháng", weightKg:"",
+  diagnosisText:"",
+  sampleType:"Tĩnh mạch", respSupport:"Khí trời", fio2:21, map:"", temp:"", hr:"", rr:"", spo2:"", sbp:"", crt:"",
+  consciousness:"Tỉnh táo", dehydration:"Không mất nước", kussmaul:"Không", edema:"Không", seizure:"Không",
+  onset:"Không rõ/Không áp dụng",
+  pH:"", paco2:"", hco3:"", be:"", pao2:"", na:"", k:"", cl:"", glucose:"", lactate:"", albumin:"", ketone:"", creatinine:""
+};
+function loadValues(obj){
+  FIELD_IDS.forEach(id=>{ const el=document.getElementById(id); if(el) el.value = obj[id]; });
+  updateAll();
+}
+document.getElementById('btnDemo').addEventListener('click', ()=>loadValues(DEMO));
+document.getElementById('btnReset').addEventListener('click', ()=>loadValues(BLANK));
+
+function num(id){ const el=document.getElementById(id); const v=el.value; return (v===""||v===null||v===undefined) ? null : parseFloat(v); }
+function str(id){ return document.getElementById(id).value; }
+
+function getFormValues(){
+  return {
+    patientName:str('patientName'), ageValue:num('ageValue')||0, ageUnit:str('ageUnit'), weightKg:num('weightKg'),
+    diagnosisText:str('diagnosisText'),
+    sampleType:str('sampleType'), respSupport:str('respSupport'), fio2:num('fio2')||21, map:num('map'),
+    temp:num('temp'), hr:num('hr'), rr:num('rr'), spo2:num('spo2'), sbp:num('sbp'), crt:num('crt'),
+    consciousness:str('consciousness'), dehydration:str('dehydration'), kussmaul:str('kussmaul'),
+    edema:str('edema'), seizure:str('seizure'), onset:str('onset'),
+    pH:num('pH'), paco2:num('paco2'), hco3:num('hco3'), be:num('be'), pao2:num('pao2'),
+    na:num('na'), k:num('k'), cl:num('cl'), glucose:num('glucose'), lactate:num('lactate'),
+    albumin:num('albumin'), ketone:str('ketone'), creatinine:num('creatinine')
+  };
+}
+
+/* ============================================================
+   CLINICAL ENGINE
+============================================================ */
+function round1(x){ return Math.round(x*10)/10; }
+function round2(x){ return Math.round(x*100)/100; }
+function fmt(x,unit){ return (x===null||x===undefined||isNaN(x)) ? "—" : (unit? x+" "+unit : String(x)); }
+
+function analyze(v){
+  const hasCore = v.pH!=null && v.paco2!=null && v.hco3!=null && v.na!=null && v.cl!=null;
+  const ageMonths = v.ageUnit==="Ngày"? v.ageValue/30 : v.ageUnit==="Tháng"? v.ageValue : v.ageValue*12;
+  const ageDays = v.ageUnit==="Ngày"? v.ageValue : v.ageUnit==="Tháng"? v.ageValue*30 : v.ageValue*365;
+  const ag = getAgeGroup(ageDays, ageMonths);
+  if(!hasCore) return {hasCore:false, ageGroup:ag};
+
+  const pHStatus = v.pH < ag.pHlo ? "Toan huyết" : v.pH > ag.pHhi ? "Kiềm huyết" : "Bình thường";
+  const pco2Status = v.paco2 > ag.pco2hi ? "Tăng" : v.paco2 < ag.pco2lo ? "Giảm" : "Bình thường";
+  const hco3Status = v.hco3 > ag.hco3hi ? "Tăng" : v.hco3 < ag.hco3lo ? "Giảm" : "Bình thường";
+
+  let primary;
+  if(pHStatus==="Toan huyết" && pco2Status==="Tăng" && hco3Status!=="Giảm"){
+    primary = "Toan hô hấp tiên phát" + (hco3Status==="Tăng" ? " (kèm bù trừ/phối hợp chuyển hóa — xem mục Bù trừ)" : "");
+  } else if(pHStatus==="Toan huyết" && hco3Status==="Giảm" && pco2Status!=="Tăng"){
+    primary = "Toan chuyển hóa tiên phát" + (pco2Status==="Giảm" ? " (kèm bù trừ hô hấp — xem mục Bù trừ)" : "");
+  } else if(pHStatus==="Toan huyết" && pco2Status==="Tăng" && hco3Status==="Giảm"){
+    primary = "Rối loạn hỗn hợp: Toan hô hấp + Toan chuyển hóa (nặng — xử trí đồng thời cả 2 cơ chế)";
+  } else if(pHStatus==="Kiềm huyết" && pco2Status==="Giảm" && hco3Status!=="Tăng"){
+    primary = "Kiềm hô hấp tiên phát" + (hco3Status==="Giảm" ? " (kèm bù trừ/phối hợp chuyển hóa — xem mục Bù trừ)" : "");
+  } else if(pHStatus==="Kiềm huyết" && hco3Status==="Tăng" && pco2Status!=="Giảm"){
+    primary = "Kiềm chuyển hóa tiên phát" + (pco2Status==="Tăng" ? " (kèm bù trừ hô hấp — xem mục Bù trừ)" : "");
+  } else if(pHStatus==="Kiềm huyết" && pco2Status==="Giảm" && hco3Status==="Tăng"){
+    primary = "Rối loạn hỗn hợp: Kiềm hô hấp + Kiềm chuyển hóa";
+  } else if(pHStatus==="Bình thường" && pco2Status==="Bình thường" && hco3Status==="Bình thường"){
+    primary = "Thăng bằng toan-kiềm bình thường";
+  } else if(pHStatus==="Bình thường" && pco2Status==="Tăng" && hco3Status==="Tăng"){
+    primary = "Bù trừ gần hoàn toàn: Toan hô hấp mạn được thận bù, HOẶC kiềm CH được hô hấp bù — đối chiếu mục Bù trừ để xác định rối loạn tiên phát";
+  } else if(pHStatus==="Bình thường" && pco2Status==="Giảm" && hco3Status==="Giảm"){
+    primary = "Bù trừ gần hoàn toàn: Kiềm hô hấp được CH bù, HOẶC toan CH mạn được hô hấp bù — đối chiếu mục Bù trừ để xác định rối loạn tiên phát";
+  } else if(pHStatus==="Bình thường" && pco2Status==="Tăng" && hco3Status==="Giảm"){
+    primary = "Rối loạn hỗn hợp CHE LẤP (pH giả bình thường): Toan hô hấp + Toan chuyển hóa — cảnh báo, xem thêm Anion Gap";
+  } else if(pHStatus==="Bình thường" && pco2Status==="Giảm" && hco3Status==="Tăng"){
+    primary = "Rối loạn hỗn hợp CHE LẤP (pH giả bình thường): Kiềm hô hấp + Kiềm chuyển hóa";
+  } else {
+    primary = "Cần kiểm tra lại dữ liệu nhập — tổ hợp giá trị chưa xác định";
+  }
+
+  let severity;
+  if(v.pH>=7.35) severity="Không áp dụng (pH không toan)";
+  else if(v.pH>=7.30) severity="Nhẹ (pH 7.30-7.35)";
+  else if(v.pH>=7.15) severity="Trung bình (pH 7.15-7.29)";
+  else severity="Nặng (pH <7.15) — nguy cơ cao, xử trí tích cực/hồi sức";
+
+  const winterExp=round1(1.5*v.hco3+8), winterLo=round1(winterExp-2), winterHi=round1(winterExp+2);
+  const metAlkExp=round1(Math.min(0.7*(v.hco3-24)+40,55));
+  const respAcuteExp=round1(24+(v.paco2-40)/10);
+  const respChronicExp=round1(24+(v.paco2-40)/10*3.5);
+  const respAlkAcuteExp=round1(24-(40-v.paco2)/10*2);
+  const respAlkChronicExp=round1(24-(40-v.paco2)/10*5);
+
+  let compensation;
+  if(primary.toLowerCase().includes("toan chuyển hóa")){
+    if(v.paco2>=winterExp-2 && v.paco2<=winterExp+2) compensation="Bù trừ hô hấp PHÙ HỢP (PaCO2 nằm trong khoảng kỳ vọng Winter) → rối loạn đơn thuần.";
+    else if(v.paco2>winterExp+2) compensation="PaCO2 CAO HƠN kỳ vọng → có THÊM toan hô hấp phối hợp (bù trừ không đủ/suy hô hấp đi kèm).";
+    else compensation="PaCO2 THẤP HƠN kỳ vọng → có THÊM kiềm hô hấp phối hợp (tăng thông khí vượt mức bù trừ).";
+  } else if(primary.toLowerCase().includes("kiềm chuyển hóa")){
+    if(Math.abs(v.paco2-metAlkExp)<=5) compensation="Bù trừ hô hấp PHÙ HỢP (PaCO2 gần giá trị kỳ vọng) → rối loạn đơn thuần.";
+    else if(v.paco2>metAlkExp+5) compensation="PaCO2 CAO HƠN kỳ vọng → có THÊM toan hô hấp phối hợp.";
+    else compensation="PaCO2 THẤP HƠN kỳ vọng → có THÊM kiềm hô hấp phối hợp.";
+  } else if(primary.toLowerCase().includes("toan hô hấp")){
+    compensation=`So sánh HCO3 đo được (${v.hco3}) với kỳ vọng CẤP (${respAcuteExp}) và MẠN (${respChronicExp}) theo khởi phát đã chọn → nếu cao hơn cả 2 mốc: kiềm CH phối hợp; nếu thấp hơn mốc phù hợp: toan CH phối hợp.`;
+  } else if(primary.toLowerCase().includes("kiềm hô hấp")){
+    compensation=`So sánh HCO3 đo được (${v.hco3}) với kỳ vọng CẤP (${respAlkAcuteExp}) và MẠN (${respAlkChronicExp}) theo khởi phát đã chọn → nếu thấp hơn mốc phù hợp: toan CH phối hợp; nếu cao hơn: kiềm CH phối hợp.`;
+  } else {
+    compensation="Không áp dụng công thức bù trừ (thăng bằng bình thường hoặc rối loạn hỗn hợp che lấp — xem Anion Gap để gợi ý thêm).";
+  }
+
+  const AG=round1(v.na-(v.cl+v.hco3));
+  const albumin=(v.albumin==null)?4:v.albumin;
+  const AGcorr=round1(AG+2.5*(4-albumin));
+  const AGStatus = AGcorr>16? "Tăng (>16) — gợi ý toan CH tăng AG" : AGcorr<8 ? "Thấp (hiếm — kiểm tra lại)" : "Bình thường (8-16)";
+  const deltaGap=round1(AGcorr-12);
+  const deltaRatio=(24-v.hco3)!==0 ? round2((AGcorr-12)/(24-v.hco3)) : null;
+  let deltaExplain;
+  if(!AGStatus.startsWith("Tăng")) deltaExplain="Chỉ diễn giải khi AG tăng (toan CH tăng AG).";
+  else if(deltaRatio===null) deltaExplain="Không áp dụng.";
+  else if(deltaRatio<0.4) deltaExplain="<0.4: Toan CH KHÔNG TĂNG AG (tăng Clo) chiếm ưu thế phối hợp → tìm nguyên nhân mất bicarbonate (RTA, tiêu chảy).";
+  else if(deltaRatio<0.8) deltaExplain="0.4-0.8: PHỐI HỢP toan CH tăng AG + toan CH không tăng AG.";
+  else if(deltaRatio<=2) deltaExplain="1-2: Toan CH TĂNG AG ĐƠN THUẦN (VD: DKA, toan lactic).";
+  else deltaExplain=">2: PHỐI HỢP thêm kiềm chuyển hóa, hoặc toan hô hấp mạn đã được bù trừ từ trước.";
+
+  const correctedNa = (v.glucose!=null)? round1(v.na+1.6*(v.glucose-100)/100) : null;
+  const correctedNaStatus = correctedNa==null? "—" : (correctedNa<135? "Hạ Natri máu (hiệu chỉnh)" : correctedNa>145? "Tăng Natri máu (hiệu chỉnh)" : "Bình thường (hiệu chỉnh)");
+
+  const isArterial = v.sampleType==="Động mạch";
+  const aaExpected = round1(ageMonths/12/4+4);
+  let aaGradient=null, aaStatus="Không áp dụng/thiếu dữ liệu";
+  let pfRatio=null, pfClass="—";
+  let OI=null, OIClass="—";
+  if(isArterial && v.pao2!=null){
+    aaGradient = round1((v.fio2/100*(760-47) - v.paco2/0.8) - v.pao2);
+    aaStatus = aaGradient>aaExpected ? "Tăng hơn kỳ vọng → bất thường trao đổi khí tại phổi" : "Trong giới hạn kỳ vọng theo tuổi";
+    pfRatio = Math.round(v.pao2/(v.fio2/100));
+    pfClass = pfRatio<100? "Nặng (P/F <100)" : pfRatio<200? "Vừa (P/F 100-199)" : pfRatio<300? "Nhẹ (P/F 200-299)" : "Không đạt tiêu chuẩn oxy hóa của ARDS";
+    if(v.map!=null){
+      OI = round1(v.map*(v.fio2/100)*100/v.pao2);
+      OIClass = OI>=16? "Nặng (OI≥16)" : OI>=8? "Vừa (OI 8-<16)" : OI>=4? "Nhẹ (OI 4-<8)" : "Không đạt tiêu chuẩn PARDS theo OI";
+    }
+  } else if(!isArterial){
+    aaStatus="Không áp dụng (cần mẫu Động mạch)"; pfClass="Không áp dụng"; OIClass="Không áp dụng";
+  }
+
+  const lactateStatus = v.lactate==null? "—" : (v.lactate>4? "Nặng (>4 mmol/L) — nghi giảm tưới máu mô/sốc" : v.lactate>=2? "Cần theo dõi sát (2-4 mmol/L)" : "Bình thường (<2 mmol/L)");
+
+  const hasKetone = v.ketone!=null && String(v.ketone).trim()!=="";
+  const dkaSuspect = (v.glucose!=null && v.glucose>=200 && hasKetone && AGStatus.startsWith("Tăng"));
+  const dkaText = dkaSuspect? "Có — phù hợp (Glucose≥200 mg/dL + Ceton dương + Toan CH tăng AG)" : "Chưa đủ tiêu chuẩn sinh hóa DKA cổ điển";
+  let dkaSeverity="Không áp dụng";
+  if(dkaSuspect){
+    if(v.pH<7.1) dkaSeverity="Nặng (pH<7.1 hoặc HCO3<5)";
+    else if(v.pH<7.2) dkaSeverity="Trung bình (pH<7.2 hoặc HCO3<10)";
+    else if(v.pH<7.3) dkaSeverity="Nhẹ (pH<7.3 hoặc HCO3<15)";
+    else dkaSeverity="Không đạt tiêu chuẩn pH cho DKA";
+  }
+
+  let kaliStatus="—";
+  if(v.k!=null){
+    if(v.k<3.0) kaliStatus="Hạ Kali NẶNG (<3.0) → trì hoãn insulin, bù Kali trước";
+    else if(v.k<3.5) kaliStatus="Hạ Kali (3.0-3.4) → bù Kali trước/song song insulin";
+    else if(v.k<=5.5) kaliStatus="Bình thường/giới hạn cao (3.5-5.5)";
+    else kaliStatus="Tăng Kali (>5.5) → thận trọng, kiểm tra ECG";
+  }
+
+  let hemo;
+  const shockSigns = (v.sbp!=null && v.sbp<70) || (v.crt!=null && v.crt>=3) || v.consciousness==="Hôn mê";
+  if(shockSigns) hemo="Dấu hiệu SỐC/giảm tưới máu → ưu tiên hồi sức dịch ngay";
+  else if(v.dehydration!=="Không mất nước") hemo="Có dấu mất nước → cần bù dịch theo phác đồ mức độ mất nước";
+  else hemo="Huyết động ổn định";
+
+  return {hasCore:true, ageMonths, ageDays, ageGroup:ag, pHStatus, pco2Status, hco3Status, primary, severity,
+    winterExp, winterLo, winterHi, metAlkExp, respAcuteExp, respChronicExp, respAlkAcuteExp, respAlkChronicExp, compensation,
+    AG, AGcorr, AGStatus, deltaGap, deltaRatio, deltaExplain, correctedNa, correctedNaStatus,
+    isArterial, aaGradient, aaExpected, aaStatus, pfRatio, pfClass, OI, OIClass,
+    lactateStatus, dkaSuspect, dkaText, dkaSeverity, kaliStatus, hemo, shockSigns};
+}
+
+/* ============================================================
+   MANAGEMENT RULES (A–N)
+============================================================ */
+function buildManagement(v,a){
+  const p = a.primary ? a.primary.toLowerCase() : "";
+  const items = [];
+  items.push({id:"A", title:"Ổn định ban đầu (ABCDE) — luôn thực hiện", applies:true,
+    body:"• Đánh giá nhanh Đường thở–Thở–Tuần hoàn–Tri giác; gắn monitor SpO2/nhịp tim/HA.\n• Thở oxy nếu SpO2 <94% hoặc suy hô hấp; hỗ trợ hô hấp theo mức độ (xem nhóm J/K/L).\n• Thiết lập 2 đường truyền TM ngoại biên.\n• Lấy lại: đường huyết mao mạch, khí máu, điện giải, ceton, lactate, chức năng thận.\n• Theo dõi sinh hiệu mỗi 1 giờ nếu toan/kiềm nặng hoặc huyết động không ổn định."});
+
+  items.push({id:"B", title:"Hồi sức dịch (sốc/mất nước)",
+    applies: a.shockSigns || (v.dehydration!=="Không mất nước"),
+    body:"• Sốc còn bù: Bolus NaCl 0.9% 10 mL/kg truyền 30-60 phút; đánh giá lại sau mỗi bolus.\n• Sốc mất bù: Bolus NaCl 0.9% 20 mL/kg, đánh giá lại ngay.\n• Nếu nghi DKA: KHÔNG bù dịch quá nhanh — tổng dịch (gồm bolus) trải đều 24-48 giờ (ISPAD 2022) để giảm nguy cơ phù não.\n• Dịch duy trì sau bolus: NaCl 0.45-0.9% ± KCl theo nhu cầu + phần thiếu hụt còn lại; theo dõi Natri hiệu chỉnh mỗi 2-4 giờ."});
+
+  items.push({id:"C", title:"DKA — Truyền Insulin", applies: a.dkaSuspect,
+    body:"• Insulin TM liên tục 0.05-0.1 UI/kg/giờ. KHÔNG liều nạp (bolus) insulin (ISPAD 2022).\n• Bắt đầu SAU KHI đã truyền dịch ít nhất 1 giờ.\n• Nếu Glucose giảm <3 mmol/L (50 mg/dL)/giờ dù dịch đủ: giảm liều còn 0.05 UI/kg/giờ thay vì ngừng hẳn.\n• Khi Glucose ≤250-300 mg/dL: đổi dịch có Dextrose 5% để duy trì Glucose 150-250 mg/dL đến khi hết toan ceton (pH>7.3, HCO3>15, AG bình thường)."});
+
+  items.push({id:"D", title:"DKA — Bù Kali", applies: a.dkaSuspect,
+    body:"• Kali <3.0: TRÌ HOÃN insulin, bù Kali TRƯỚC (≤0.5 mEq/kg/giờ TM ngoại biên, theo dõi ECG nếu tốc độ cao).\n• Kali 3.0-5.0: thêm Kali vào dịch ngay khi bắt đầu insulin, 20-40 mEq/L tuỳ mức đo được.\n• Kali >5.0-5.5: trì hoãn bù Kali đến khi có nước tiểu và Kali bắt đầu giảm; theo dõi ECG.\n• Kiểm tra Kali mỗi 2-4 giờ trong giai đoạn cấp."});
+
+  items.push({id:"E", title:"DKA — Theo dõi biến chứng phù não", applies: a.dkaSuspect,
+    body:"• Theo dõi tri giác và dấu thần kinh khu trú mỗi 1 giờ trong 24-48 giờ đầu.\n• Cảnh báo: đau đầu dữ dội, tri giác thay đổi đột ngột, nhịp chậm không tương xứng, THA, giảm SpO2, thay đổi đồng tử, tiểu không tự chủ mới.\n• Nếu nghi phù não: ngưng/giảm tốc độ dịch ngay; Mannitol 0.5-1 g/kg TTM 10-15 phút (hoặc NaCl 3% 5-10 mL/kg/30 phút); nâng đầu giường 30°; hội chẩn ICU/Thần kinh NGAY — không trì hoãn vì chờ CT."});
+
+  items.push({id:"F", title:"Toan CH tăng AG — KHÔNG phải DKA (lactic/ngộ độc/suy thận)",
+    applies: a.AGStatus && a.AGStatus.startsWith("Tăng") && !a.dkaSuspect,
+    body:"• Tìm và điều trị nguyên nhân nền: sốc nhiễm trùng (hồi sức dịch, kháng sinh sớm, vận mạch nếu cần); suy thận (hội chẩn Thận); ngộ độc (salicylate, methanol, ethylene glycol — hội chẩn Chống độc).\n• Toan lactic: ưu tiên hồi sức tuần hoàn-hô hấp; KHÔNG bicarbonate thường quy trừ pH<7.1-7.15 kèm huyết động không ổn định.\n• Ngộ độc salicylate: kiềm hoá máu/niệu bằng bicarbonate có vai trò đặc hiệu — hội chẩn Chống độc."});
+
+  items.push({id:"G", title:"Toan CH AG bình thường (RTA/tiêu chảy)",
+    applies: p.includes("toan chuyển hóa") && a.AGStatus==="Bình thường (8-16)",
+    body:"• Tiêu chảy cấp: bù dịch uống (ORS) hoặc TM theo mức mất nước; bù Kali nếu hạ Kali kèm theo.\n• Nghi RTA (mạn tính, chậm lớn): xét nghiệm pH/điện giải niệu, siêu âm thận, hội chẩn Thận nhi.\n• Bù kiềm uống: RTA xa (type 1) 1-3 mEq/kg/ngày chia 3-4 lần; RTA gần (type 2) 5-15 mEq/kg/ngày chia 4-6 lần — chỉnh theo HCO3 máu."});
+
+  let bicarbApplies=false, bicarbLabel="Không áp dụng (không đạt tiêu chí nghiêm ngặt)";
+  if(v.pH!=null && v.pH<7.0){ bicarbApplies=true; bicarbLabel="Áp dụng — pH<7.0, cần cân nhắc"; }
+  else if(v.pH!=null && v.pH<7.15 && a.shockSigns){ bicarbApplies=true; bicarbLabel="Áp dụng — pH<7.15 kèm sốc/RLHĐ"; }
+  else if(v.k!=null && v.k>6.5){ bicarbApplies=true; bicarbLabel="Áp dụng — tăng Kali nặng kèm toan"; }
+  items.push({id:"H", title:"Chỉ định Natri Bicarbonate (tiêu chí NGHIÊM NGẶT)", applies:bicarbApplies, tagOverride:bicarbLabel,
+    body:"• CHỈ cân nhắc khi: pH <7.0-7.1 VÀ ảnh hưởng huyết động chưa cải thiện dù đã hồi sức tốt, HOẶC tăng Kali nặng đe doạ tính mạng kèm toan máu.\n• KHÔNG khuyến cáo thường quy trong DKA (ISPAD 2022), trừ pH<6.9 kèm suy giảm chức năng tim.\n• Liều: 1-2 mEq/kg TTM CHẬM 20-60 phút (KHÔNG bolus nhanh). Hoặc: Liều(mEq)=0.3×cân nặng×|BE|; chỉ bù 1/2 liều, đánh giá lại khí máu trước khi bù tiếp.\n• Theo dõi khí máu + điện giải (Kali, Calci ion hoá) mỗi 30-60 phút sau bù."});
+
+  items.push({id:"I", title:"Kiềm chuyển hóa (nôn/hút dịch dạ dày/lợi tiểu)", applies: p.includes("kiềm chuyển hóa"),
+    body:"• Bù dịch NaCl 0.9% kèm KCl (nếu không suy thận) để bù thể tích + Natri + Clor + Kali — điều trị chính giúp thận ngừng giữ bicarbonate.\n• Điều trị nguyên nhân: ngừng/giảm lợi tiểu nếu có thể, kiểm soát nôn ói.\n• Nếu nặng/kháng trị: cân nhắc Acetazolamide — hội chẩn chuyên khoa."});
+
+  items.push({id:"J", title:"Toan hô hấp CẤP (suy hô hấp, hen nặng, dị vật, ức chế TKTW)",
+    applies: p.includes("toan hô hấp") && v.onset!=="Mạn tính (>3-5 ngày)",
+    body:"• Đảm bảo đường thở, hỗ trợ thông khí theo mức độ: oxy → NCPAP/NIV → NKQ-thở máy nếu nặng/pH<7.2 không cải thiện.\n• Điều trị nguyên nhân nền: giãn phế quản+corticoid nếu hen/VTPQ, giải áp dị vật, Naloxone nếu ngộ độc opioid.\n• Nếu thở máy: permissive hypercapnia — chấp nhận PaCO2 cao, duy trì pH>7.20-7.25 để tránh tổn thương phổi."});
+
+  items.push({id:"K", title:"Toan hô hấp MẠN (bệnh phổi mạn, bệnh thần kinh cơ)",
+    applies: p.includes("toan hô hấp") && v.onset==="Mạn tính (>3-5 ngày)",
+    body:"• KHÔNG vội điều chỉnh PaCO2 về bình thường — hạ đột ngột có thể gây kiềm máu nặng.\n• Điều trị bệnh nền: vật lý trị liệu hô hấp, NIV ban đêm nếu bệnh thần kinh cơ, điều trị đợt cấp bệnh phổi mạn.\n• Hội chẩn Hô hấp/chuyên khoa liên quan."});
+
+  items.push({id:"L", title:"Kiềm hô hấp (lo âu/đau/sốt/sepsis sớm/ngộ độc salicylat)", applies: p.includes("kiềm hô hấp"),
+    body:"• Điều trị nguyên nhân nền: giảm đau/hạ sốt, trấn an, tìm và điều trị sepsis sớm, đánh giá tổn thương TKTW.\n• Nếu do thở máy: giảm tần số/thể tích phút.\n• Loại trừ ngộ độc salicylate (kiềm HH + toan CH tăng AG phối hợp là gợi ý kinh điển)."});
+
+  items.push({id:"M", title:"Rối loạn Kali máu phối hợp", applies: a.kaliStatus && !a.kaliStatus.startsWith("Bình thường"),
+    body:"• Hạ Kali nặng (<3.0): bù KCl trước, trì hoãn insulin nếu đang DKA, theo dõi ECG nếu tốc độ/nồng độ cao.\n• Tăng Kali (>5.5) kèm toan + thay đổi ECG: Calci gluconate + Insulin-Glucose/Salbutamol khí dung + lợi tiểu/resin trao đổi; điều chỉnh toan máu đồng thời cũng giúp giảm Kali."});
+
+  const icuApplies = (v.pH!=null && v.pH<7.15) || a.shockSigns || v.seizure==="Có" ||
+    (a.severity && a.severity.toLowerCase().includes("nặng")) || (a.dkaSeverity && a.dkaSeverity.toLowerCase().includes("nặng")) ||
+    v.respSupport==="Thở máy xâm lấn" ||
+    (a.pfClass && (a.pfClass.toLowerCase().includes("nặng")||a.pfClass.toLowerCase().includes("vừa"))) ||
+    (a.OIClass && (a.OIClass.toLowerCase().includes("nặng")||a.OIClass.toLowerCase().includes("vừa")));
+  items.push({id:"N", title:"Ngưỡng chuyển ICU / hội chẩn chuyên khoa", applies: icuApplies,
+    body:"• Cân nhắc chuyển/hội chẩn ICU khi: pH<7.15-7.2, sốc/rối loạn huyết động, cần NIV/thở máy, rối loạn tri giác/co giật, nghi phù não, DKA nặng, hoặc không đáp ứng điều trị ban đầu.\n• Hội chẩn chuyên khoa theo nguyên nhân nền (Nội tiết nếu DKA, Thận nếu RTA/suy thận, Hô hấp nếu bệnh phổi mạn, Chống độc nếu ngộ độc)."});
+
+  return items;
+}
+
+/* ============================================================
+   RENDER
+============================================================ */
+function sevChip(text){
+  if(!text) return '<span class="chip neutral">—</span>';
+  const t=text.toLowerCase();
+  if(t.includes("nặng")||t.includes("sốc")||t.includes("cảnh báo")||t.includes("cần kiểm tra")) return `<span class="chip crit">${text}</span>`;
+  if(t.includes("trung bình")||t.includes("vừa")||t.includes("theo dõi")||t.includes("tăng")||t.includes("giảm")) return `<span class="chip warn">${text}</span>`;
+  if(t.includes("bình thường")||t.includes("ổn định")||t.includes("đơn thuần")||t.includes("phù hợp")) return `<span class="chip good">${text}</span>`;
+  return `<span class="chip neutral">${text}</span>`;
+}
+
+function updateAll(){
+  const v=getFormValues();
+  const a=analyze(v);
+
+  // patient chip in app bar
+  const chipParts=[];
+  if(v.patientName) chipParts.push(v.patientName);
+  if(v.ageValue) chipParts.push(v.ageValue+" "+v.ageUnit.toLowerCase());
+  if(v.weightKg) chipParts.push(v.weightKg+"kg");
+  document.getElementById('patientChip').textContent = chipParts.length? chipParts.join(" · ") : "Chưa có dữ liệu bệnh nhân";
+
+  if(!a.hasCore){
+    document.getElementById('rDiagnosis').textContent="Nhập đủ pH, PaCO2, HCO3, Na+, Cl- để xem phân tích.";
+    document.getElementById('rAgeGroup').textContent=a.ageGroup.name;
+    ["rPHstat","rPCO2stat","rHCO3stat","rSeverity","rWinter","rMetAlk","rRespAcidExp","rRespAlkExp",
+     "rAG","rAGcorr","rAGstatus","rDelta","rNaCorr","rAa","rPF","rOI","rLactate","rDKA","rDKAsev","rKali","rHemo"]
+      .forEach(id=>document.getElementById(id).innerHTML="—");
+    document.getElementById('rCompensation').textContent="—";
+    document.getElementById('rDeltaExplain').textContent="—";
+    document.getElementById('mgmtList').innerHTML = '<div class="card"><p class="note">Nhập đủ dữ liệu khí máu ở tab Nhập liệu để xem đề xuất xử trí.</p></div>';
+    return;
+  }
+
+  document.getElementById('rDiagnosis').textContent=a.primary;
+  document.getElementById('rAgeGroup').textContent=a.ageGroup.name;
+  document.getElementById('rPHstat').innerHTML=sevChip(a.pHStatus);
+  document.getElementById('rPCO2stat').innerHTML=sevChip(a.pco2Status);
+  document.getElementById('rHCO3stat').innerHTML=sevChip(a.hco3Status);
+  document.getElementById('rSeverity').innerHTML=sevChip(a.severity);
+
+  document.getElementById('rWinter').textContent = a.winterExp+" ("+a.winterLo+"–"+a.winterHi+" mmHg)";
+  document.getElementById('rMetAlk').textContent = a.metAlkExp+" mmHg (±5, tối đa 55)";
+  document.getElementById('rRespAcidExp').textContent = a.respAcuteExp+" / "+a.respChronicExp+" mmol/L";
+  document.getElementById('rRespAlkExp').textContent = a.respAlkAcuteExp+" / "+a.respAlkChronicExp+" mmol/L";
+  document.getElementById('rCompensation').textContent=a.compensation;
+
+  document.getElementById('rAG').textContent=a.AG+" mmol/L";
+  document.getElementById('rAGcorr').textContent=a.AGcorr+" mmol/L";
+  document.getElementById('rAGstatus').innerHTML=sevChip(a.AGStatus);
+  document.getElementById('rDelta').textContent=a.deltaGap+" / "+(a.deltaRatio==null?"—":a.deltaRatio);
+  document.getElementById('rDeltaExplain').textContent=a.deltaExplain;
+
+  document.getElementById('rNaCorr').textContent = a.correctedNa==null? "—" : a.correctedNa+" mmol/L ("+a.correctedNaStatus+")";
+  document.getElementById('rAa').textContent = a.aaGradient==null? a.aaStatus : a.aaGradient+" / "+a.aaExpected+" mmHg ("+a.aaStatus+")";
+  document.getElementById('rPF').innerHTML = a.pfRatio==null? a.pfClass : a.pfRatio+" — "+sevChip(a.pfClass);
+  document.getElementById('rOI').innerHTML = a.OI==null? a.OIClass : a.OI+" — "+sevChip(a.OIClass);
+  document.getElementById('rLactate').innerHTML=sevChip(a.lactateStatus);
+
+  document.getElementById('rDKA').innerHTML=sevChip(a.dkaText);
+  document.getElementById('rDKAsev').textContent=a.dkaSeverity;
+  document.getElementById('rKali').innerHTML=sevChip(a.kaliStatus);
+  document.getElementById('rHemo').innerHTML=sevChip(a.hemo);
+
+  // management
+  const items = buildManagement(v,a);
+  document.getElementById('mgmtList').innerHTML = items.map(it=>`
+    <div class="mgmt-card ${it.applies?'applies':''}">
+      <div class="mg-head">
+        <h3><span class="idx" style="font-family:var(--font-mono);font-size:.72rem;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 7px;margin-right:6px;">${it.id}</span>${it.title}</h3>
+        ${it.applies ? '<span class="chip good">ÁP DỤNG</span>' : '<span class="chip neutral">'+(it.tagOverride||'Không áp dụng')+'</span>'}
+      </div>
+      <div class="body">${it.body}</div>
+    </div>
+  `).join('');
+}
+
+FIELD_IDS.forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('input', updateAll);
+  if(el) el.addEventListener('change', updateAll);
+});
+
+/* initial load: demo case */
+loadValues(DEMO);
+
+/* ============================================================
+   HOT-RELOAD FORM STATE PRESERVATION
+============================================================ */
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))});updateAll()})</script>
+</body>
+</html>
