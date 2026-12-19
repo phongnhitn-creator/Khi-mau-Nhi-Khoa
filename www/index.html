@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Khí máu Nhi khoa</title>
-<meta name="claude:search" content="Ứng dụng di động phân tích khí máu nhi khoa: nhập tuổi, bối cảnh lâm sàng và kết quả khí máu/điện giải, nhận chẩn đoán toan-kiềm tự động và danh sách xử trí cụ thể được đánh dấu phù hợp. Giao diện dạng thẻ, điều hướng bằng thanh tab dưới cùng như app điện thoại, có ca mẫu toan ceton (DKA) dựng sẵn. Còn gọi là: công cụ ABG nhi, máy tính khí máu, bộ tính toan kiềm trẻ em.">
+<meta name="claude:search" content="Ứng dụng di động phân tích khí máu nhi khoa: nhập tuổi, bối cảnh lâm sàng và kết quả khí máu/điện giải, nhận chẩn đoán toan-kiềm tự động và danh sách xử trí cụ thể được đánh dấu phù hợp. Có thêm tab Thở máy (gợi ý cài đặt máy thở, bảng PEEP/FiO2, tiêu chuẩn cai máy theo khí máu) và tab Sơ sinh (tính nuôi dưỡng tĩnh mạch/TPN theo ngày tuổi, cân nặng lúc sinh, kèm % năng lượng mong muốn từ carbohydrate/đạm/lipid). Giao diện dạng thẻ, điều hướng bằng thanh tab dưới cùng như app điện thoại, có ca mẫu toan ceton (DKA) dựng sẵn. Phát triển bởi BS. Phong. Còn gọi là: công cụ ABG nhi, máy tính khí máu, bộ tính toan kiềm trẻ em, TPN sơ sinh.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,6 +188,18 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 .tabbar a.active svg{filter:none;}
 
 .toprule{height:3px; background:var(--accent); border-radius:3px; width:36px; margin-bottom:8px;}
+
+.byline{margin:1px 0 0; font-size:.7rem; font-weight:700; color:var(--accent); letter-spacing:.03em;}
+
+/* energy ratio bar */
+.enbar{display:flex; height:14px; border-radius:7px; overflow:hidden; border:1px solid var(--line); margin:10px 0 8px;}
+.enbar div{height:100%; transition:width .2s;}
+.enbar .carb{background:var(--accent);}
+.enbar .prot{background:var(--warn);}
+.enbar .lip{background:var(--crit);}
+.enlegend{display:flex; gap:14px; font-size:.74rem; color:var(--ink-dim); flex-wrap:wrap; margin-bottom:4px;}
+.enlegend span{display:inline-flex; align-items:center; gap:5px;}
+.swatch{width:10px; height:10px; border-radius:3px; display:inline-block; flex:none;}
 </style>
 </head>
 <body>
@@ -196,6 +208,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
   <div class="appbar-row">
     <div>
       <h1>Khí máu Nhi khoa</h1>
+      <p class="byline">BS. Phong</p>
       <p id="patientChip">Chưa có dữ liệu bệnh nhân</p>
     </div>
     <button class="theme-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối" type="button">
@@ -357,6 +370,111 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
   </div>
 </section>
 
+<!-- ===================== PANEL: THỞ MÁY ===================== -->
+<section class="panel" id="panel-vent">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>Thở máy — gợi ý theo khí máu hiện tại</h2>
+    <p class="note">Dựa trên Hỗ trợ hô hấp / FiO2 / MAP đã nhập ở tab Nhập liệu, cùng pH, PaCO2, PaO2, SpO2. Quyết định cài đặt máy thở cuối cùng do bác sĩ ICU/Hô hấp trực tiếp thăm khám.</p>
+    <div class="kv"><span class="k">Hỗ trợ hô hấp hiện tại</span><span class="v" id="vCurrentSupport">—</span></div>
+    <div class="kv"><span class="k">FiO2 / MAP đã nhập</span><span class="v" id="vCurrentFioMap">—</span></div>
+    <p class="explain" id="vVentilationAdvice">—</p>
+    <p class="explain" id="vOxygenAdvice">—</p>
+  </div>
+
+  <div class="card">
+    <h2>Cài đặt máy thở xâm lấn ban đầu theo tuổi</h2>
+    <div class="scrollx">
+      <table class="reftab">
+        <thead><tr><th>Nhóm tuổi</th><th>Vt (mL/kg)</th><th>Tần số (l/ph)</th><th>PEEP (cmH2O)</th><th>I:E</th><th>PIP tối đa</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">Sơ sinh</td><td>4-6</td><td>40-60</td><td>4-5</td><td>1:1-1:1.5</td><td>≤25-28</td></tr>
+          <tr><td style="text-align:left">Nhũ nhi</td><td>5-7</td><td>25-35</td><td>5</td><td>1:1.5</td><td>≤28</td></tr>
+          <tr><td style="text-align:left">Trẻ em</td><td>6-8</td><td>15-25</td><td>5</td><td>1:1.5-1:2</td><td>≤30</td></tr>
+          <tr><td style="text-align:left">VTN/Người lớn</td><td>6-8</td><td>12-20</td><td>5</td><td>1:2</td><td>≤32</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">PARDS/ARDS: ưu tiên Vt thấp 4-6 mL/kg cân nặng lý tưởng, giữ Driving Pressure &lt;15 cmH2O và Pplat &lt;28-32 cmH2O. Chấp nhận "permissive hypercapnia" (pH&gt;7.20-7.25) nếu không chống chỉ định (tăng áp lực nội sọ, tăng áp phổi nặng...).</p>
+  </div>
+
+  <div class="card">
+    <h2>Bảng PEEP/FiO2 (ARDSNet — tham khảo cho PARDS)</h2>
+    <div class="scrollx">
+      <table class="reftab">
+        <thead><tr><th>FiO2</th><th>0.3</th><th>0.4</th><th>0.5</th><th>0.6</th><th>0.7</th><th>0.8</th><th>0.9</th><th>1.0</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">PEEP (cmH2O)</td><td>5</td><td>5-8</td><td>8-10</td><td>10</td><td>10-14</td><td>14</td><td>14-18</td><td>18-24</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Tăng/giảm PEEP và FiO2 song song theo bảng khi oxy hoá xấu đi/cải thiện. PALICC khuyến cáo PEEP ở mức bằng hoặc cao hơn bảng Low-PEEP/FiO2 của ARDSNet cho PARDS vừa-nặng. Mục tiêu SpO2 92-97%, tránh &lt;88% hoặc &gt;97% kéo dài.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tiêu chuẩn cai máy / thử thở tự nhiên (SBT)</h2>
+    <div class="kv"><span class="k">FiO2</span><span class="v">≤ 40-50%</span></div>
+    <div class="kv"><span class="k">PEEP</span><span class="v">≤ 5-8 cmH2O</span></div>
+    <div class="kv"><span class="k">Huyết động</span><span class="v">Ổn định, không/liều vận mạch tối thiểu</span></div>
+    <div class="kv"><span class="k">Tri giác/kiểu thở</span><span class="v">Tỉnh, tự thở hiệu quả, ho khạc tốt</span></div>
+    <div class="kv"><span class="k">Khí máu</span><span class="v">pH &gt;7.30-7.35, không toan hô hấp cấp</span></div>
+    <p class="note">Qua được SBT 30-120 phút (CPAP/PS thấp) kèm các tiêu chí trên → cân nhắc rút NKQ; kiểm tra rò rỉ quanh NKQ (leak test) nếu đặt NKQ kéo dài hoặc nghi phù nề thanh quản.</p>
+  </div>
+</section>
+
+<!-- ===================== PANEL: SƠ SINH (TPN) ===================== -->
+<section class="panel" id="panel-neo">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>Nuôi dưỡng tĩnh mạch (TPN) ở trẻ sơ sinh</h2>
+    <p class="note">Tính theo cân nặng, phân loại cân nặng lúc sinh/tuổi thai và ngày tuổi hiện tại. Công cụ hỗ trợ — luôn đối chiếu y lệnh dinh dưỡng của bác sĩ sơ sinh/ICU và protocol pha chế dịch truyền tại đơn vị.</p>
+    <div class="field-grid">
+      <div class="field"><label for="neoWeight">Cân nặng hiện tại (kg)</label><input id="neoWeight" type="number" step="0.01" min="0" value="3.2"></div>
+      <div class="field"><label for="neoDay">Ngày tuổi (ngày sau sinh)</label><input id="neoDay" type="number" min="1" value="2"></div>
+      <div class="field full"><label for="neoGA">Phân loại cân nặng lúc sinh / tuổi thai</label>
+        <select id="neoGA">
+          <option value="elbw">Cực non / ELBW (&lt;1000g lúc sinh)</option>
+          <option value="vlbw">Rất nhẹ cân / VLBW (1000-1500g)</option>
+          <option value="lbw">Nhẹ cân (1500-2500g)</option>
+          <option value="term" selected>Đủ tháng (≥37 tuần, ≥2500g)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="neoPhaseTitle">—</h2>
+    <div class="kv"><span class="k">Dịch tổng mục tiêu</span><span class="v" id="neoFluid">—</span></div>
+    <div class="kv"><span class="k">Tốc độ truyền Glucose (GIR)</span><span class="v" id="neoGIR">—</span></div>
+    <div class="kv"><span class="k">Đạm (Amino acid) TM</span><span class="v" id="neoProtein">—</span></div>
+    <div class="kv"><span class="k">Lipid (nhũ dịch béo TM)</span><span class="v" id="neoLipid">—</span></div>
+    <div class="kv"><span class="k">Tổng năng lượng ước tính</span><span class="v" id="neoKcal">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>% Năng lượng mong muốn theo nguồn cung cấp</h2>
+    <div class="enbar" id="neoEnbar"><div class="carb"></div><div class="prot"></div><div class="lip"></div></div>
+    <div class="enlegend">
+      <span><span class="swatch" style="background:var(--accent)"></span>Carbohydrate <b id="neoPctCarb">—</b></span>
+      <span><span class="swatch" style="background:var(--warn)"></span>Đạm <b id="neoPctProt">—</b></span>
+      <span><span class="swatch" style="background:var(--crit)"></span>Lipid <b id="neoPctLip">—</b></span>
+    </div>
+    <p class="explain" id="neoEnergyFlag">—</p>
+    <p class="note">Tỷ lệ tham khảo cho PN sơ sinh cân đối: Carbohydrate ~45-65%, Đạm ~10-15% (ưu tiên đạt g/kg/ngày mục tiêu hơn là ép theo %), Lipid ~25-40% tổng năng lượng (tránh &lt;3-4% nếu kéo dài — nguy cơ thiếu acid béo thiết yếu; tránh &gt;45-50% — nguy cơ không dung nạp lipid).</p>
+  </div>
+
+  <div class="card">
+    <h2>Điện giải &amp; theo dõi theo giai đoạn</h2>
+    <p class="explain" id="neoElectrolytes">—</p>
+    <p class="note">Theo dõi: đường huyết mỗi 4-6 giờ đầu; điện giải đồ + Calci/Phospho mỗi ngày trong tuần đầu; Triglyceride nếu tăng tốc độ lipid nhanh hoặc nghi không dung nạp; cân nặng hàng ngày; Bilirubin/men gan nếu nuôi ăn TM kéo dài &gt;2 tuần.</p>
+  </div>
+
+  <div class="card">
+    <h2>Chuyển dần sang nuôi ăn đường ruột (enteral)</h2>
+    <p class="explain">• Bắt đầu ăn nhỏ giọt "trophic feeds" 10-20 mL/kg/ngày sớm nếu huyết động ổn định, không có chống chỉ định ngoại khoa/nghi viêm ruột hoại tử (NEC).<br>• Tăng dần 15-30 mL/kg/ngày theo dung nạp (chậm hơn ở trẻ cực non/nhẹ cân hoặc có yếu tố nguy cơ NEC).<br>• Mục tiêu nuôi ăn đường ruột hoàn toàn: ~150-160 mL/kg/ngày, năng lượng 110-130 kcal/kg/ngày (có thể đến 150 kcal/kg/ngày nếu cần bắt kịp tăng trưởng).<br>• Giảm dần rồi ngừng nuôi ăn TM khi enteral dung nạp tốt ≥120-150 mL/kg/ngày.</p>
+  </div>
+</section>
+
 <!-- ===================== PANEL: THAM CHIẾU ===================== -->
 <section class="panel" id="panel-reference">
   <div class="card">
@@ -410,8 +528,15 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
       6. Alexander RT, Bitzan M. Renal Tubular Acidosis. Pediatric Clinics of North America.<br>
       7. NCBI StatPearls — Sodium Bicarbonate therapy indications &amp; dosing.<br>
       8. PALS (Pediatric Advanced Life Support) — American Heart Association.<br>
-      9. MSD Manual Professional — Renal Tubular Acidosis; Winter's Formula.
+      9. MSD Manual Professional — Renal Tubular Acidosis; Winter's Formula.<br>
+      10. PALICC-2 2023 — Second International Guidelines for the Diagnosis and Management of PARDS; ARDS Network PEEP/FiO2 table.<br>
+      11. ESPGHAN/ESPEN/NICE NG154 — Neonatal Parenteral Nutrition guidelines; Australasian Neonatal Parenteral Nutrition consensus 2017/2022.
     </p>
+  </div>
+
+  <div class="card">
+    <h2>Về ứng dụng</h2>
+    <p class="note">Ứng dụng được phát triển và hiệu chỉnh nội dung chuyên môn bởi <b style="color:var(--ink)">BS. Phong</b>. Đây là công cụ hỗ trợ tính toán dựa trên các hướng dẫn/đồng thuận quốc tế đã dẫn nguồn, không thay thế thăm khám và quyết định lâm sàng trực tiếp.</p>
   </div>
 </section>
 
@@ -429,6 +554,14 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
   <a href="#management" data-tab="management">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="m9 13 2 2 4-4"></path></svg>
     Xử trí
+  </a>
+  <a href="#vent" data-tab="vent">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2"></path><path d="M12.59 11.59A2 2 0 1 1 14 15H2"></path><path d="M17.59 6.59A2 2 0 1 1 19 10H2"></path></svg>
+    Thở máy
+  </a>
+  <a href="#neo" data-tab="neo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+    Sơ sinh
   </a>
   <a href="#reference" data-tab="reference">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>
@@ -464,7 +597,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 /* ============================================================
    TAB ROUTING
 ============================================================ */
-const TABS=['input','results','management','reference'];
+const TABS=['input','results','management','vent','neo','reference'];
 function showTab(name){
   if(!TABS.includes(name)) name='input';
   TABS.forEach(t=>{
@@ -772,6 +905,101 @@ function buildManagement(v,a){
 }
 
 /* ============================================================
+   VENTILATION ADVICE
+============================================================ */
+function ventAdvice(v,a){
+  if(!a.hasCore) return {support:"—", fiomap:"—", ventAdv:"Nhập đủ pH/PaCO2/PaO2 ở tab Nhập liệu để xem gợi ý thở máy.", oxyAdv:"—"};
+  const support = v.respSupport || "—";
+  const fiomap = "FiO2 "+(v.fio2!=null? v.fio2+"%":"—")+(v.map!=null? " · MAP "+v.map+" cmH2O":"");
+  let ventAdv;
+  if(v.paco2==null){
+    ventAdv="Thiếu PaCO2 để đánh giá thông khí phút.";
+  } else if(a.pco2Status==="Tăng" && v.pH<7.30){
+    ventAdv="PaCO2 tăng kèm pH<7.30 → cân nhắc TĂNG thông khí phút (tăng tần số hoặc Vt nếu đang hạn chế), theo dõi Driving Pressure <15 cmH2O. Nếu PARDS và huyết động/áp lực nội sọ cho phép, permissive hypercapnia đến pH 7.20-7.25 được chấp nhận thay vì tăng Vt gây chấn thương phổi.";
+  } else if(a.pco2Status==="Giảm" && v.pH>7.45){
+    ventAdv="PaCO2 giảm kèm pH>7.45 (tăng thông khí) → cân nhắc GIẢM tần số/Vt nếu đang thở máy chủ động; nếu bệnh nhân tự thở nhanh do nguyên nhân khác (đau, sốt, toan chuyển hoá), điều trị nguyên nhân nền trước khi giảm hỗ trợ hô hấp.";
+  } else {
+    ventAdv="PaCO2 hiện phù hợp với pH đo được — chưa cần điều chỉnh thông khí phút theo dữ liệu này.";
+  }
+  let oxyAdv;
+  const pfSev = a.pfClass && (a.pfClass.includes("Nặng")||a.pfClass.includes("Vừa"));
+  const oiSev = a.OIClass && (a.OIClass.includes("Nặng")||a.OIClass.includes("Vừa"));
+  if(pfSev || oiSev){
+    oxyAdv="P/F hoặc Oxygenation Index ở mức Vừa/Nặng (PARDS) → ưu tiên TĂNG PEEP theo bảng PEEP/FiO2 trước khi tăng thêm FiO2 nếu FiO2 đã ≥50-60%; cân nhắc tư thế nằm sấp (prone) nếu PARDS vừa-nặng kéo dài; hội chẩn ICU.";
+  } else if(v.spo2!=null && v.spo2<92){
+    oxyAdv="SpO2 <92% → tăng FiO2/mức hỗ trợ oxy theo bảng PEEP/FiO2; mục tiêu SpO2 92-97% (PALICC), tránh để <88% hoặc giữ >97% kéo dài không cần thiết.";
+  } else if(v.respSupport==="Thở máy xâm lấn" && v.fio2!=null && v.fio2<=40){
+    oxyAdv="FiO2 ≤40% và oxy hoá ổn định → có thể xem xét giảm dần FiO2/PEEP và đối chiếu tiêu chuẩn cai máy bên dưới.";
+  } else if(v.respSupport==="Khí trời"){
+    oxyAdv="Đang khí trời, chưa có dấu hiệu cần hỗ trợ oxy thêm theo dữ liệu hiện tại.";
+  } else {
+    oxyAdv="Oxy hoá hiện chưa có dấu hiệu cần tăng hỗ trợ cấp — tiếp tục theo dõi SpO2/PaO2.";
+  }
+  return {support, fiomap, ventAdv, oxyAdv};
+}
+
+/* ============================================================
+   NEONATAL PARENTERAL NUTRITION (TPN)
+============================================================ */
+const NEO_CATS = {
+  elbw:{label:"Cực non / ELBW (<1000g)", f0:90, fstep:20, fmax:160, p0:2,   pstep:0.5, pmax:4,   l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:12},
+  vlbw:{label:"Rất nhẹ cân / VLBW (1000-1500g)", f0:80, fstep:20, fmax:160, p0:2,   pstep:0.5, pmax:4,   l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:12},
+  lbw: {label:"Nhẹ cân (1500-2500g)", f0:70, fstep:15, fmax:150, p0:1.5, pstep:0.5, pmax:3.5, l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:11},
+  term:{label:"Đủ tháng (≥2500g)", f0:60, fstep:15, fmax:150, p0:1.5, pstep:0.5, pmax:3,   l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:10},
+};
+function neoCalc(weight, catKey, day){
+  const cat = NEO_CATS[catKey] || NEO_CATS.term;
+  const d = Math.max(1, day||1);
+  const fluid   = Math.min(cat.f0+(d-1)*cat.fstep, cat.fmax);
+  const protein = Math.min(cat.p0+(d-1)*cat.pstep, cat.pmax);
+  const lipid   = Math.min(cat.l0+(d-1)*cat.lstep, cat.lmax);
+  const gir     = Math.min(cat.g0+(d-1)*cat.gstep, cat.gmax);
+  const carbG = gir*1.44; // mg/kg/min -> g/kg/day
+  const kcalCarb = carbG*3.4;
+  const kcalProt = protein*4;
+  const kcalLip  = lipid*9;
+  const totalKcal = kcalCarb+kcalProt+kcalLip;
+  const pctCarb = totalKcal? kcalCarb/totalKcal*100 : 0;
+  const pctProt = totalKcal? kcalProt/totalKcal*100 : 0;
+  const pctLip  = totalKcal? kcalLip/totalKcal*100  : 0;
+  let phase;
+  if(d===1) phase="Ngày 1 — Giai đoạn chuyển tiếp (hạn chế dịch, khởi đầu tối thiểu)";
+  else if(d<=3) phase="Ngày "+d+" — Giai đoạn tăng dần";
+  else if(d<=7) phase="Ngày "+d+" — Tiến đến mục tiêu ổn định";
+  else phase="Ngày "+d+" — Giai đoạn tăng trưởng/ổn định";
+  const flags=[];
+  if(pctLip<25) flags.push("Tỷ lệ năng lượng từ lipid còn thấp (<25%) — phù hợp ở giai đoạn đầu, cần tăng dần; tránh kéo dài >1-2 tuần ở mức rất thấp để phòng thiếu acid béo thiết yếu.");
+  if(pctLip>40) flags.push("Tỷ lệ năng lượng từ lipid khá cao (>40%) — kiểm tra Triglyceride máu, cân nhắc không tăng thêm lipid.");
+  if(pctProt<10) flags.push("Tỷ lệ năng lượng từ đạm thấp (<10%) — vẫn ưu tiên đạt mục tiêu g/kg/ngày theo phân loại hơn là ép theo %.");
+  if(pctProt>20) flags.push("Tỷ lệ năng lượng từ đạm khá cao (>20%) — xem lại tổng liều đạm so với cân nặng.");
+  const electro = d<=2
+    ? "Natri: 0 mmol/kg/ngày (chờ lợi tiểu sinh lý, trừ khi Natri máu thấp do nguyên nhân khác) · Kali: 0 cho đến khi xác nhận có nước tiểu tốt và chức năng thận ổn, sau đó 1-2 mmol/kg/ngày · Calci: 1-2 mmol/kg/ngày từ ngày 1 (có thể 2-4 mmol/kg/ngày ở trẻ cực non)."
+    : "Natri: 2-3 mmol/kg/ngày (tăng hơn nếu mất Natri qua thận ở trẻ cực non) · Kali: 1-3 mmol/kg/ngày theo đáp ứng và chức năng thận · Calci: 1-2 mmol/kg/ngày · Phospho: 1-2 mmol/kg/ngày, giữ tỷ lệ Ca:P gần 1:1 (mol) để phòng bệnh xương chuyển hoá ở trẻ non tháng.";
+  return {cat, d, fluid, protein, lipid, gir, carbG, kcalCarb, kcalProt, kcalLip, totalKcal, pctCarb, pctProt, pctLip, phase, flags, electro};
+}
+function renderNeo(){
+  const weight = parseFloat(document.getElementById('neoWeight').value)||0;
+  const day = parseFloat(document.getElementById('neoDay').value)||1;
+  const catKey = document.getElementById('neoGA').value;
+  const r = neoCalc(weight, catKey, day);
+  document.getElementById('neoPhaseTitle').textContent = r.phase+" · "+r.cat.label;
+  document.getElementById('neoFluid').textContent = r.fluid+" mL/kg/ngày"+(weight? " (≈"+Math.round(r.fluid*weight)+" mL/ngày)":"");
+  document.getElementById('neoGIR').textContent = round1(r.gir)+" mg/kg/phút (≈"+round1(r.carbG)+" g glucose/kg/ngày)";
+  document.getElementById('neoProtein').textContent = round1(r.protein)+" g/kg/ngày";
+  document.getElementById('neoLipid').textContent = round1(r.lipid)+" g/kg/ngày";
+  document.getElementById('neoKcal').textContent = round1(r.totalKcal)+" kcal/kg/ngày"+(weight? " (≈"+Math.round(r.totalKcal*weight)+" kcal/ngày)":"");
+  document.getElementById('neoPctCarb').textContent = round1(r.pctCarb)+"%";
+  document.getElementById('neoPctProt').textContent = round1(r.pctProt)+"%";
+  document.getElementById('neoPctLip').textContent = round1(r.pctLip)+"%";
+  const bar = document.getElementById('neoEnbar');
+  bar.children[0].style.width = r.pctCarb+"%";
+  bar.children[1].style.width = r.pctProt+"%";
+  bar.children[2].style.width = r.pctLip+"%";
+  document.getElementById('neoEnergyFlag').textContent = r.flags.length? r.flags.join(" ") : "Phân bố năng lượng hiện trong khoảng tham khảo thông thường.";
+  document.getElementById('neoElectrolytes').textContent = r.electro;
+}
+
+/* ============================================================
    RENDER
 ============================================================ */
 function sevChip(text){
@@ -803,6 +1031,11 @@ function updateAll(){
     document.getElementById('rCompensation').textContent="—";
     document.getElementById('rDeltaExplain').textContent="—";
     document.getElementById('mgmtList').innerHTML = '<div class="card"><p class="note">Nhập đủ dữ liệu khí máu ở tab Nhập liệu để xem đề xuất xử trí.</p></div>';
+    const ventEmpty = ventAdvice(v,a);
+    document.getElementById('vCurrentSupport').textContent=ventEmpty.support;
+    document.getElementById('vCurrentFioMap').textContent=ventEmpty.fiomap;
+    document.getElementById('vVentilationAdvice').textContent=ventEmpty.ventAdv;
+    document.getElementById('vOxygenAdvice').textContent=ventEmpty.oxyAdv;
     return;
   }
 
@@ -847,6 +1080,13 @@ function updateAll(){
       <div class="body">${it.body}</div>
     </div>
   `).join('');
+
+  // ventilation tab
+  const vent = ventAdvice(v,a);
+  document.getElementById('vCurrentSupport').textContent=vent.support;
+  document.getElementById('vCurrentFioMap').textContent=vent.fiomap;
+  document.getElementById('vVentilationAdvice').textContent=vent.ventAdv;
+  document.getElementById('vOxygenAdvice').textContent=vent.oxyAdv;
 }
 
 FIELD_IDS.forEach(id=>{
@@ -857,6 +1097,14 @@ FIELD_IDS.forEach(id=>{
 
 /* initial load: demo case */
 loadValues(DEMO);
+
+/* Sơ sinh (TPN) tab: independent inputs */
+['neoWeight','neoDay','neoGA'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input', renderNeo);
+  el.addEventListener('change', renderNeo);
+});
+renderNeo();
 
 /* ============================================================
    HOT-RELOAD FORM STATE PRESERVATION
