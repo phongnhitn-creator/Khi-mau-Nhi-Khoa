@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Khí máu Nhi khoa</string>
-    <string name="title_activity_main">Khí máu Nhi khoa</string>
+    <string name="app_name">PediaAssist</string>
+    <string name="title_activity_main">PediaAssist</string>
     <string name="package_name">com.pediatric.abgtool</string>
     <string name="custom_url_scheme">com.pediatric.abgtool</string>
 </resources>

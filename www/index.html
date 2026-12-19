@@ -96,6 +96,13 @@ h1,h2,h3{font-family:var(--font-display); text-wrap:balance; margin:0;}
   color:var(--accent); opacity:.07;
 }
 .appbar, main, .tabbar{ position:relative; z-index:1; }
+/* access gate + admin modal */
+.gate{position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto;}
+.gate.hidden{display:none;}
+.gate .card{max-width:420px; width:100%;}
+.modalbg{position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto;}
+.modalbg.hidden{display:none;}
+.modalbg .card{max-width:420px; width:100%;}
 
 /* ============ LAYOUT ============ */
 main{max-width:640px; margin:0 auto; padding:14px 16px 24px;}
@@ -234,6 +241,33 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 </head>
 <body>
 
+<div class="gate" id="licenseGate">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>PediaAssist — Yêu cầu mã truy cập</h2>
+    <p class="note">Ứng dụng giới hạn truy cập. Vui lòng nhập mã truy cập do BS. Phong cấp để sử dụng. Mã có hạn dùng — sau khi hết hạn cần được cấp mã mới.</p>
+    <div class="field full"><label for="gateInput">Mã truy cập</label><input id="gateInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="VD: G2S-117VG9"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="gateSubmit">Mở khóa</button></div>
+    <p class="explain" id="gateMsg"></p>
+  </div>
+</div>
+
+<div class="modalbg hidden" id="adminModal">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>Quản trị — Tạo mã truy cập</h2>
+    <p class="note">Tạo mã dùng tạm thời để cấp cho người khác. Mã tự hết hạn sau số ngày bạn chọn, không cần kết nối mạng.</p>
+    <div class="field full"><label for="adminDays">Số ngày hiệu lực</label><input id="adminDays" type="number" min="1" value="30"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="adminGenBtn">Tạo mã</button></div>
+    <div class="kv" id="adminResultRow" style="display:none;"><span class="k">Mã mới</span><span class="v" id="adminResultCode">—</span></div>
+    <p class="explain" id="adminResultExpiry"></p>
+    <div class="btnrow">
+      <button class="btn" type="button" id="adminCopyBtn" style="display:none;">Sao chép mã</button>
+      <button class="btn" type="button" id="adminCloseBtn">Đóng</button>
+    </div>
+  </div>
+</div>
+
 <header class="appbar">
   <div class="appbar-row">
     <div class="appbar-left">
@@ -246,6 +280,9 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
         <p id="patientChip">Chọn công cụ bên dưới</p>
       </div>
     </div>
+    <button class="theme-btn" id="adminBtn" aria-label="Quản trị — cấp mã truy cập" type="button" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
     <button class="theme-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối" type="button">
       <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.3M12 19.2v2.3M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.4 19.6l1.6-1.6M18 6l1.6-1.6"></path></svg>
     </button>
@@ -1088,6 +1125,114 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 (function(){
   const grid=document.getElementById('watermarkGrid');
   if(grid) grid.innerHTML = Array.from({length:28}).map(()=>'<span>BS. Phong</span>').join('');
+})();
+
+/* ============================================================
+   ACCESS GATE — mã truy cập có hạn dùng (offline) + quản trị cấp mã
+   Chỉ người được BS. Phong cấp mã mới dùng được app; mã tự hết hạn
+   sau số ngày do quản trị chọn khi tạo mã.
+============================================================ */
+(function(){
+  const SALT = "PediaAssist-BSPhong-v1";
+  const ADMIN_HASH = "4FTR3N1QY375Y"; // hash của mật khẩu quản trị, không lưu plaintext
+  const LS_EXP = "pa_license_expiry";
+  const LS_ADMIN = "pa_is_admin";
+
+  function paHash(str){
+    let h1=0x811c9dc5, h2=0x01000193;
+    for(let i=0;i<str.length;i++){
+      const c=str.charCodeAt(i);
+      h1=(h1^c)>>>0; h1=Math.imul(h1,16777619)>>>0;
+      h2=(h2+c)>>>0; h2=Math.imul(h2,2654435761)>>>0; h2=(h2^(h2>>>15))>>>0;
+    }
+    return (h1>>>0).toString(36)+(h2>>>0).toString(36);
+  }
+  function dayNum(){ return Math.floor(Date.now()/86400000); }
+  function fmtDate(dn){
+    const d = new Date(dn*86400000);
+    return String(d.getDate()).padStart(2,'0')+"/"+String(d.getMonth()+1).padStart(2,'0')+"/"+d.getFullYear();
+  }
+  function makeAccessCode(days){
+    const expiry = dayNum()+Math.max(1,Math.round(days));
+    const payload = expiry.toString(36).toUpperCase();
+    const check = paHash(SALT+":code:"+expiry).toUpperCase().slice(0,6);
+    return {code: payload+"-"+check, expiry};
+  }
+  function parseAccessCode(raw){
+    const code = (raw||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").trim();
+    const parts = code.split("-").filter(Boolean);
+    if(parts.length<2) return {ok:false};
+    const check = parts.pop();
+    const payload = parts.join("");
+    const expiry = parseInt(payload,36);
+    if(!Number.isFinite(expiry)) return {ok:false};
+    const expected = paHash(SALT+":code:"+expiry).toUpperCase().slice(0,6);
+    if(check!==expected) return {ok:false};
+    return {ok:true, expiry};
+  }
+
+  const gate=document.getElementById('licenseGate');
+  const gateInput=document.getElementById('gateInput');
+  const gateMsg=document.getElementById('gateMsg');
+  const gateSubmit=document.getElementById('gateSubmit');
+  const adminBtn=document.getElementById('adminBtn');
+
+  function isAdmin(){ try{ return localStorage.getItem(LS_ADMIN)==='1'; }catch(e){ return false; } }
+  function hasValidLicense(){
+    try{
+      if(isAdmin()) return true;
+      const exp=parseInt(localStorage.getItem(LS_EXP)||'','10');
+      return Number.isFinite(exp) && exp>=dayNum();
+    }catch(e){ return false; }
+  }
+  function refreshAdminBtn(){ if(adminBtn) adminBtn.style.display = isAdmin()? 'flex':'none'; }
+  function unlock(){ gate.classList.add('hidden'); refreshAdminBtn(); }
+
+  function trySubmit(){
+    const raw=(gateInput.value||'').trim();
+    if(!raw){ gateMsg.textContent="Vui lòng nhập mã truy cập."; return; }
+    if(paHash(SALT+":admin:"+raw).toUpperCase()===ADMIN_HASH){
+      try{ localStorage.setItem(LS_ADMIN,'1'); localStorage.removeItem(LS_EXP); }catch(e){}
+      gateMsg.textContent=""; gateInput.value=""; unlock(); return;
+    }
+    const r=parseAccessCode(raw);
+    if(!r.ok){ gateMsg.textContent="Mã không hợp lệ. Vui lòng kiểm tra lại hoặc liên hệ BS. Phong."; return; }
+    if(r.expiry<dayNum()){ gateMsg.textContent="Mã đã hết hạn ("+fmtDate(r.expiry)+"). Vui lòng liên hệ BS. Phong để được cấp mã mới."; return; }
+    try{ localStorage.setItem(LS_EXP,String(r.expiry)); localStorage.removeItem(LS_ADMIN); }catch(e){}
+    gateMsg.textContent=""; gateInput.value=""; unlock();
+  }
+  gateSubmit.addEventListener('click', trySubmit);
+  gateInput.addEventListener('keydown', e=>{ if(e.key==='Enter') trySubmit(); });
+
+  const adminModal=document.getElementById('adminModal');
+  const adminDays=document.getElementById('adminDays');
+  const adminGenBtn=document.getElementById('adminGenBtn');
+  const adminResultRow=document.getElementById('adminResultRow');
+  const adminResultCode=document.getElementById('adminResultCode');
+  const adminResultExpiry=document.getElementById('adminResultExpiry');
+  const adminCopyBtn=document.getElementById('adminCopyBtn');
+  const adminCloseBtn=document.getElementById('adminCloseBtn');
+  let lastGenerated="";
+  if(adminBtn) adminBtn.addEventListener('click', ()=>{ adminModal.classList.remove('hidden'); });
+  if(adminCloseBtn) adminCloseBtn.addEventListener('click', ()=>{ adminModal.classList.add('hidden'); });
+  if(adminGenBtn) adminGenBtn.addEventListener('click', ()=>{
+    const days=Math.max(1, Math.round(parseFloat(adminDays.value)||30));
+    const {code,expiry}=makeAccessCode(days);
+    lastGenerated=code;
+    adminResultRow.style.display='';
+    adminResultCode.textContent=code;
+    adminResultExpiry.textContent="Có hiệu lực đến hết ngày "+fmtDate(expiry)+" ("+days+" ngày).";
+    adminCopyBtn.style.display='';
+  });
+  if(adminCopyBtn) adminCopyBtn.addEventListener('click', ()=>{
+    if(!lastGenerated) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastGenerated).then(()=>{ adminCopyBtn.textContent="Đã sao chép!"; setTimeout(()=>adminCopyBtn.textContent="Sao chép mã",1500); }).catch(()=>{});
+    }
+  });
+
+  if(hasValidLicense()) unlock();
+  refreshAdminBtn();
 })();
 
 /* ============================================================
