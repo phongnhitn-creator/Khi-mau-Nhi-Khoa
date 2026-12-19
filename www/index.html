@@ -281,6 +281,11 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
       <span class="tx"><h3>Nuôi dưỡng tĩnh mạch</h3><p>TPN sơ sinh theo ngày tuổi, % năng lượng mong muốn</p></span>
       <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></span>
     </a>
+    <a class="hometile" href="#shock/input">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>
+      <span class="tx"><h3>Sốc</h3><p>Phân loại sốc, giai đoạn, mức độ &amp; phác đồ vận mạch cụ thể theo cân nặng</p></span>
+      <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></span>
+    </a>
   </div>
 </section>
 
@@ -853,6 +858,152 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 
 </section>
 
+<!-- ===================== MODULE: SỐC ===================== -->
+<section class="module" id="module-shock">
+
+<div class="subpanel active" id="panel-shock-input">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>1. Thông tin bệnh nhân</h2>
+    <p class="note">Công cụ hỗ trợ phân loại sốc và đề xuất xử trí/vận mạch cụ thể theo cân nặng. Không thay thế thăm khám và quyết định của bác sĩ điều trị.</p>
+    <div class="field-grid">
+      <div class="field full"><label for="shockName">Họ và tên</label><input id="shockName" type="text" autocomplete="off" value="Nguyễn Văn A"></div>
+      <div class="field"><label for="shockAge">Tuổi (năm — dưới 1 tuổi nhập số thập phân, VD 6 tháng = 0.5)</label><input id="shockAge" type="number" step="0.1" min="0" value="5"></div>
+      <div class="field"><label for="shockWeight">Cân nặng (kg)</label><input id="shockWeight" type="number" step="0.1" min="0" value="18"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Sinh hiệu &amp; cận lâm sàng</h2>
+    <div class="field-grid">
+      <div class="field"><label for="shockHR">Nhịp tim (lần/phút)</label><input id="shockHR" type="number" value="150"></div>
+      <div class="field"><label for="shockRR">Nhịp thở (lần/phút)</label><input id="shockRR" type="number" value="32"></div>
+      <div class="field"><label for="shockSpo2">SpO2 (%)</label><input id="shockSpo2" type="number" min="0" max="100" value="92"></div>
+      <div class="field"><label for="shockSbp">HA tâm thu (mmHg)</label><input id="shockSbp" type="number" value="85"></div>
+      <div class="field"><label for="shockTemp">Nhiệt độ (°C)</label><input id="shockTemp" type="number" step="0.1" value="37"></div>
+      <div class="field"><label for="shockRefill">Refill mao mạch (giây)</label><input id="shockRefill" type="number" step="0.5" value="3"></div>
+      <div class="field"><label for="shockLactate">Lactate máu (mmol/L)</label><input id="shockLactate" type="number" step="0.1" value="3.2"></div>
+      <div class="field"><label for="shockGlucose">Đường huyết mao mạch (mg/dL)</label><input id="shockGlucose" type="number" value="95"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Khám lâm sàng</h2>
+    <div class="field-grid">
+      <div class="field"><label for="shockSkin">Tính chất da</label>
+        <select id="shockSkin">
+          <option value="Chưa rõ">Chưa rõ / chưa khám</option>
+          <option value="Ấm">Ấm (đỏ, refill nhanh, mạch nảy mạnh)</option>
+          <option value="Lạnh" selected>Lạnh (nổi bông, refill chậm, mạch nhẹ)</option>
+        </select>
+      </div>
+      <div class="field"><label for="shockMental">Tri giác</label>
+        <select id="shockMental">
+          <option value="Bình thường">Bình thường</option>
+          <option value="Kích thích" selected>Kích thích</option>
+          <option value="Lừ đừ / ngủ gà">Lừ đừ / ngủ gà</option>
+          <option value="Hôn mê">Hôn mê</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Yếu tố gợi ý nguyên nhân</h2>
+    <div class="field-grid">
+      <div class="field"><label for="shockAllergen">Tiếp xúc dị nguyên nghi ngờ</label>
+        <select id="shockAllergen"><option value="Không">Không</option><option value="Có" selected>Có</option></select></div>
+      <div class="field"><label for="shockHives">Mày đay/phù mạch/ngứa</label>
+        <select id="shockHives"><option value="Không">Không</option><option value="Có" selected>Có</option></select></div>
+      <div class="field"><label for="shockDyspnea">Khó thở/thở rít/phù thanh quản</label>
+        <select id="shockDyspnea"><option value="Không">Không</option><option value="Có" selected>Có</option></select></div>
+      <div class="field"><label for="shockFeverSign">Sốt hoặc hạ thân nhiệt (nghi NT)</label>
+        <select id="shockFeverSign"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockInfFocus">Ổ nhiễm trùng nghi ngờ</label>
+        <select id="shockInfFocus"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockOverload">Dấu hiệu quá tải tuần hoàn (gan to/ran ẩm/TM cổ nổi)</label>
+        <select id="shockOverload"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockCHD">Tiền sử tim bẩm sinh/viêm cơ tim</label>
+        <select id="shockCHD"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockTraumaBleed">Chấn thương/mất máu rõ</label>
+        <select id="shockTraumaBleed"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockDiarrhea">Tiêu chảy/nôn/mất nước rõ</label>
+        <select id="shockDiarrhea"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockPneumo">Nghi TKMP áp lực/chèn ép tim</label>
+        <select id="shockPneumo"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+      <div class="field"><label for="shockSpine">Chấn thương cột sống cao / nghi sốc thần kinh</label>
+        <select id="shockSpine"><option value="Không" selected>Không</option><option value="Có">Có</option></select></div>
+    </div>
+  </div>
+</div>
+
+<div class="subpanel" id="panel-shock-analysis">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>Phân loại &amp; đánh giá giai đoạn sốc</h2>
+    <div class="kv"><span class="k">Phân loại sốc nghi ngờ</span><span class="v" id="sClass">—</span></div>
+    <div class="kv"><span class="k">Giai đoạn sốc</span><span class="v" id="sStage">—</span></div>
+    <div class="kv" id="sGradeRow"><span class="k">Mức độ (phản vệ)</span><span class="v" id="sGrade">—</span></div>
+  </div>
+  <div class="card">
+    <h2>Chi tiết đánh giá</h2>
+    <div class="kv"><span class="k">Ngưỡng HA tâm thu thấp theo tuổi</span><span class="v" id="sBPThreshold">—</span></div>
+    <div class="kv"><span class="k">Mất bù huyết động (tụt HA)?</span><span class="v" id="sDecompensated">—</span></div>
+    <div class="kv"><span class="k">Tri giác bất thường?</span><span class="v" id="sMentalFlag">—</span></div>
+    <div class="kv"><span class="k">SpO2 thấp (&lt;94%)?</span><span class="v" id="sSpo2Flag">—</span></div>
+  </div>
+</div>
+
+<div class="subpanel" id="panel-shock-plan">
+  <div class="card">
+    <div class="toprule"></div>
+    <h2>Xử trí ban đầu (tóm tắt)</h2>
+    <p class="explain" id="sTreatment">—</p>
+  </div>
+  <div class="card">
+    <h2>Vận mạch / thuốc vận mạch — liều cụ thể theo cân nặng</h2>
+    <p class="explain" id="sVasopressor">—</p>
+  </div>
+  <div class="card">
+    <h2>Liều cụ thể khác</h2>
+    <div class="kv"><span class="k">Liều Adrenaline tiêm bắp</span><span class="v" id="sAdrenalineIM">—</span></div>
+    <div class="kv"><span class="k">Bolus dịch tinh thể</span><span class="v" id="sBolus">—</span></div>
+  </div>
+  <div class="card" id="sWarningCard">
+    <h2>Cảnh báo / Lưu ý đặc biệt</h2>
+    <p class="explain" id="sWarning">—</p>
+  </div>
+  <div class="warnbanner">
+    Công cụ tham khảo/hỗ trợ đào tạo, tổng hợp theo nguyên tắc PALS, Surviving Sepsis Campaign (phiên bản Nhi khoa), phân độ phản vệ Brown SGA và các phác đồ vận mạch/tăng co bóp kinh điển trong sốc tim, sốc nhiễm trùng, sốc phản vệ, sốc thần kinh. KHÔNG thay thế thăm khám, đánh giá và quyết định lâm sàng của bác sĩ điều trị. Mọi liều thuốc (Adrenaline, Noradrenaline, Milrinone, Dobutamine, dịch truyền...) BẮT BUỘC phải được bác sĩ/dược sĩ lâm sàng xác nhận lại theo tình trạng thực tế người bệnh, tiền sử dị ứng/bệnh lý nền, nồng độ pha thuốc sẵn có và phác đồ hiện hành của từng cơ sở y tế trước khi sử dụng. Luôn pha loãng và truyền qua bơm tiêm điện, tại nơi có theo dõi huyết động liên tục, chuẩn độ theo đáp ứng thực tế — KHÔNG áp dụng máy móc.
+  </div>
+</div>
+
+<div class="subpanel" id="panel-shock-reference">
+  <div class="card">
+    <h2>Bảng tra cứu nhanh — các loại sốc &amp; phác đồ vận mạch</h2>
+    <div class="scrollx">
+      <table class="reftab" style="font-size:.72rem;">
+        <thead><tr><th>Loại sốc</th><th>Dấu hiệu gợi ý chính</th><th>Xử trí cốt lõi &amp; vận mạch cụ thể</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left"><b>Giảm thể tích</b></td><td style="text-align:left">Tiêu chảy/nôn/mất nước, mất máu, bỏng; da lạnh, refill chậm, niêm mạc khô, thóp lõm.</td><td style="text-align:left">Bolus NaCl 0,9%/Ringer Lactate 10–20 mL/kg, lặp lại tới 40–60 mL/kg. Mất máu cấp: truyền máu sớm. Vận mạch không phải ưu tiên; nếu kéo dài dù đã bù đủ dịch, cân nhắc Noradrenaline 0,05–0,1 mcg/kg/phút.</td></tr>
+          <tr><td style="text-align:left"><b>Phản vệ — Độ I (Nhẹ)</b></td><td style="text-align:left">Mày đay, ngứa, phù mạch khu trú, KHÔNG có dấu hiệu hô hấp/tim mạch.</td><td style="text-align:left">Kháng H1, theo dõi sát 1–2 giờ (nguy cơ 2 pha). Chưa cần Adrenaline/vận mạch.</td></tr>
+          <tr><td style="text-align:left"><b>Phản vệ — Độ II (Trung bình)</b></td><td style="text-align:left">Thêm khó thở nhẹ/thở rít, đau bụng, nôn, mày đay lan rộng, nhịp nhanh nhẹ.</td><td style="text-align:left">Adrenaline TB 0,01 mg/kg (tối đa 0,3–0,5 mg). Oxy, kháng H1 + corticoid, khí dung salbutamol. Chưa cần Adrenaline truyền TM.</td></tr>
+          <tr><td style="text-align:left"><b>Phản vệ — Độ III (Nặng)</b></td><td style="text-align:left">Tụt HA, trụy mạch, suy hô hấp, rối loạn tri giác, tím tái.</td><td style="text-align:left">Adrenaline TB lặp lại mỗi 5–15 phút + bù dịch 20 mL/kg. Không đáp ứng → ADRENALINE truyền TM liên tục, khởi đầu 0,1 mcg/kg/phút, khoảng 0,05–1 mcg/kg/phút, chuẩn độ theo đáp ứng, tại ICU.</td></tr>
+          <tr><td style="text-align:left"><b>Nhiễm trùng — sốc LẠNH</b></td><td style="text-align:left">Da lạnh, nổi bông, refill chậm, mạch nhẹ (giảm cung lượng tim/co mạch).</td><td style="text-align:left">Dịch 10–20 mL/kg/lần tới 40–60 mL/kg/giờ đầu + kháng sinh trong 1 giờ. Kháng dịch truyền → ADRENALINE truyền TM 0,05–0,1 → 0,3–1 mcg/kg/phút. Kháng trị: + Vasopressin 0,0002–0,002 UI/kg/phút +/- Hydrocortisone.</td></tr>
+          <tr><td style="text-align:left"><b>Nhiễm trùng — sốc ẤM</b></td><td style="text-align:left">Da ấm, đỏ, refill nhanh, mạch nảy mạnh, HA kẹt (giãn mạch, cung lượng tim cao).</td><td style="text-align:left">Dịch như trên + kháng sinh. Kháng dịch truyền → NORADRENALINE truyền TM 0,05–0,1 → 0,3–1 mcg/kg/phút. Kháng trị: + Vasopressin +/- Hydrocortisone.</td></tr>
+          <tr><td style="text-align:left"><b>Tim (Cardiogenic)</b></td><td style="text-align:left">Gan to, ran ẩm, TM cổ nổi, tiền sử tim bẩm sinh/viêm cơ tim; quá tải tuần hoàn.</td><td style="text-align:left">Dịch THẬN TRỌNG 5–10 mL/kg, truyền chậm. Đầu tay: MILRINONE duy trì 0,25–0,75 mcg/kg/phút (thường bỏ liều nạp nếu không ổn định). Thay thế: DOBUTAMINE 5–20 mcg/kg/phút. Oxy/CPAP sớm, lợi tiểu nếu quá tải. Hội chẩn tim mạch, cân nhắc ECMO nếu trơ.</td></tr>
+          <tr><td style="text-align:left"><b>Tắc nghẽn (Obstructive)</b></td><td style="text-align:left">Tràn khí màng phổi áp lực, chèn ép tim, nghi thuyên tắc phổi; suy sụp đột ngột.</td><td style="text-align:left">Giải quyết cơ học NGAY: chọc kim giảm áp/dẫn lưu màng phổi, chọc dẫn lưu màng ngoài tim. Bù dịch chỉ tạm thời. Vận mạch không thay thế được can thiệp cơ học.</td></tr>
+          <tr><td style="text-align:left"><b>Thần kinh (Neurogenic)</b></td><td style="text-align:left">Chấn thương tủy sống cao; tụt HA kèm nhịp tim KHÔNG tăng tương ứng (có thể chậm).</td><td style="text-align:left">Bù dịch thận trọng. Đầu tay: NORADRENALINE truyền TM 0,05–0,1 → 0,3–0,5 mcg/kg/phút. ATROPINE 0,02 mg/kg nếu nhịp chậm có triệu chứng (tối thiểu 0,1 mg, tối đa 0,5–1 mg). Cố định cột sống, tìm chấn thương phối hợp.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Ngưỡng HA tâm thu thấp theo tuổi (PALS, ước lượng): &lt;1 tuổi: &lt;70 mmHg; 1–10 tuổi: &lt;70 + 2×tuổi(năm) mmHg; &gt;10 tuổi: &lt;90 mmHg.</p>
+    <p class="note">Nguồn tham khảo tổng hợp: PALS (Pediatric Advanced Life Support), Surviving Sepsis Campaign International Guidelines for Management of Sepsis and Septic Shock in Children, phân độ phản vệ theo Brown SGA, các phác đồ vận mạch/tăng co bóp tim mạch nhi khoa kinh điển. Chỉ mang tính tham khảo giáo dục — không thay thế phác đồ chính thức của cơ sở y tế.</p>
+  </div>
+</div>
+
+</section>
+
 </main>
 
 <!-- bottom tab bars (one per module) -->
@@ -913,6 +1064,25 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
   </a>
 </nav>
 
+<nav class="tabbar" id="segtabs-shock">
+  <a href="#shock/input" data-sub="input">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+    Nhập liệu
+  </a>
+  <a href="#shock/analysis" data-sub="analysis">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"></path></svg>
+    Phân tích
+  </a>
+  <a href="#shock/plan" data-sub="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="m9 13 2 2 4-4"></path></svg>
+    Kế hoạch
+  </a>
+  <a href="#shock/reference" data-sub="reference">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>
+    Tham chiếu
+  </a>
+</nav>
+
 <script>
 /* faint background watermark */
 (function(){
@@ -947,8 +1117,8 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 /* ============================================================
    ROUTING: home + 3 independent modules, each with subtabs
 ============================================================ */
-const MODULES=['home','abg','vent','neo'];
-const SUBTABS={abg:['input','results','management','reference'], vent:['input','analysis','plan','reference'], neo:['input','analysis','plan','reference']};
+const MODULES=['home','abg','vent','neo','shock'];
+const SUBTABS={abg:['input','results','management','reference'], vent:['input','analysis','plan','reference'], neo:['input','analysis','plan','reference'], shock:['input','analysis','plan','reference']};
 
 function parseRoute(){
   const h=(location.hash||'#home').slice(1);
@@ -966,7 +1136,7 @@ function showRoute(){
   const {mod,sub}=parseRoute();
   MODULES.forEach(m=>document.getElementById('module-'+m).classList.toggle('active', m===mod));
   document.getElementById('backBtn').style.display = mod==='home' ? 'none':'flex';
-  ['abg','vent','neo'].forEach(m=>{
+  ['abg','vent','neo','shock'].forEach(m=>{
     document.getElementById('segtabs-'+m).classList.toggle('shown', m===mod);
   });
   if(mod!=='home'){
@@ -980,6 +1150,7 @@ function showRoute(){
     if(mod==='abg') updateAll();
     if(mod==='vent') renderVent();
     if(mod==='neo') renderNeo();
+    if(mod==='shock') renderShock();
   } else {
     document.getElementById('patientChip').textContent = 'Chọn công cụ bên dưới';
   }
@@ -1712,6 +1883,207 @@ NEO_FIELDS.forEach(id=>{
   el.addEventListener('change', renderNeo);
 });
 renderNeo();
+
+/* ============================================================
+   MODULE: SỐC — phân loại sốc & phác đồ vận mạch cụ thể
+   Nguồn: Cong_cu_phan_tich_soc_nhi_khoa (PALS, Surviving Sepsis
+   Campaign - phiên bản Nhi khoa, phân độ phản vệ Brown SGA)
+============================================================ */
+function shockNum(id){ const el=document.getElementById(id); const v=el.value; return (v===""||v===null||v===undefined)? null : parseFloat(v); }
+function shockStr(id){ return document.getElementById(id).value; }
+function shockAgeThreshold(age){
+  if(age==null || isNaN(age)) return null;
+  if(age<1) return 70;
+  if(age<=10) return 70+2*age;
+  return 90;
+}
+
+function renderShock(){
+  const name=shockStr('shockName');
+  const age=shockNum('shockAge');
+  const D=shockNum('shockWeight'); // cân nặng (kg), ký hiệu D như cột D trong file gốc
+  const rr=shockNum('shockRR');
+  const spo2=shockNum('shockSpo2');
+  const sbp=shockNum('shockSbp');
+  const refill=shockNum('shockRefill');
+  const lactate=shockNum('shockLactate');
+  const glucose=shockNum('shockGlucose');
+  const skin=shockStr('shockSkin');
+  const mental=shockStr('shockMental');
+  const allergen=shockStr('shockAllergen');
+  const hives=shockStr('shockHives');
+  const dyspnea=shockStr('shockDyspnea');
+  const feverSign=shockStr('shockFeverSign');
+  const infFocus=shockStr('shockInfFocus');
+  const overload=shockStr('shockOverload');
+  const chd=shockStr('shockCHD');
+  const traumaBleed=shockStr('shockTraumaBleed');
+  const diarrhea=shockStr('shockDiarrhea');
+  const pneumo=shockStr('shockPneumo');
+  const spine=shockStr('shockSpine');
+
+  const chipParts=[];
+  if(name) chipParts.push(name);
+  if(D!=null) chipParts.push(D+"kg");
+  document.getElementById('patientChip').textContent = chipParts.length? "Sốc — "+chipParts.join(" · ") : "Sốc — chưa có dữ liệu bệnh nhân";
+
+  // cờ trợ giúp (tương ứng cột AH-AK file gốc)
+  const ageThreshold = shockAgeThreshold(age);
+  const decompensated = (sbp!=null && ageThreshold!=null) ? (sbp < ageThreshold) : null;
+  const mentalAbnormal = mental ? (mental !== "Bình thường") : null;
+  const lowSpo2 = spo2!=null ? (spo2<94) : null;
+
+  document.getElementById('sBPThreshold').textContent = ageThreshold!=null? "< "+round1(ageThreshold)+" mmHg" : "Nhập tuổi để tính";
+  document.getElementById('sDecompensated').textContent = decompensated===null? "Chưa đủ dữ liệu (cần tuổi + HA tâm thu)" : (decompensated? "Có — HA tâm thu dưới ngưỡng theo tuổi" : "Không");
+  document.getElementById('sMentalFlag').textContent = mentalAbnormal===null? "—" : (mentalAbnormal? "Có ("+mental+")" : "Không (bình thường)");
+  document.getElementById('sSpo2Flag').textContent = lowSpo2===null? "—" : (lowSpo2? "Có" : "Không");
+
+  // E — Phân loại sốc nghi ngờ
+  let E;
+  if(pneumo==="Có"){
+    E = "Sốc tắc nghẽn (nghi TKMP áp lực/chèn ép tim)";
+  } else if(spine==="Có"){
+    E = "Sốc thần kinh (nghi ngờ - chấn thương cột sống cao)";
+  } else if(allergen==="Có" && (hives==="Có" || dyspnea==="Có")){
+    E = "Sốc phản vệ";
+  } else if(feverSign==="Có" || infFocus==="Có"){
+    if(skin==="Lạnh") E = "Sốc nhiễm trùng - sốc LẠNH (nghi ngờ)";
+    else if(skin==="Ấm") E = "Sốc nhiễm trùng - sốc ẤM (nghi ngờ)";
+    else E = "Sốc nhiễm trùng (nghi ngờ)";
+  } else if(overload==="Có" || chd==="Có"){
+    E = "Sốc tim (nghi ngờ)";
+  } else if(traumaBleed==="Có" || diarrhea==="Có"){
+    E = "Sốc giảm thể tích";
+  } else {
+    E = "Chưa đủ dữ liệu - cần đánh giá thêm";
+  }
+  const isSepsis = E.indexOf("Sốc nhiễm trùng")===0;
+
+  // F — Giai đoạn sốc
+  let F;
+  if(decompensated===null) F = "Chưa đủ dữ liệu HA để đánh giá giai đoạn";
+  else if(decompensated===true) F = "Mất bù (tụt HA) - NGUY KỊCH";
+  else if((refill!=null && refill>2) || mentalAbnormal===true) F = "Bù trừ (còn bù trừ - theo dõi sát)";
+  else F = "Ổn định / chưa rõ dấu hiệu sốc";
+
+  // G — Mức độ (chỉ áp dụng cho sốc phản vệ)
+  let G = "";
+  if(E==="Sốc phản vệ"){
+    if(dyspnea==="Có" || F==="Mất bù (tụt HA) - NGUY KỊCH" || mentalAbnormal===true) G = "Độ III - Nặng (Sốc phản vệ thực sự)";
+    else if(hives==="Có" && dyspnea!=="Có") G = "Độ I - Nhẹ (chỉ da/niêm mạc)";
+    else G = "Độ II - Trung bình";
+  }
+
+  document.getElementById('sClass').textContent = E;
+  document.getElementById('sStage').textContent = F;
+  document.getElementById('sGradeRow').style.display = E==="Sốc phản vệ" ? '' : 'none';
+  document.getElementById('sGrade').textContent = G || "—";
+
+  // H — Xử trí ban đầu
+  let H;
+  if(E==="Sốc tắc nghẽn (nghi TKMP áp lực/chèn ép tim)"){
+    H = "Giải quyết NGAY nguyên nhân cơ học: chọc kim giảm áp/dẫn lưu màng phổi (TKMP áp lực) hoặc chọc dẫn lưu màng ngoài tim (chèn ép tim). Bù dịch chỉ là biện pháp tạm thời trong lúc chờ can thiệp. Hội chẩn ngoại/tim mạch khẩn cấp.";
+  } else if(E==="Sốc thần kinh (nghi ngờ - chấn thương cột sống cao)"){
+    H = "Cố định cột sống. Bù dịch thận trọng (tránh quá tải). Atropine nếu nhịp chậm có triệu chứng. Nếu không đáp ứng dịch: vận mạch (xem mục Vận mạch bên dưới). Tìm và xử trí đồng thời các chấn thương phối hợp (thường đi kèm mất máu).";
+  } else if(E==="Sốc phản vệ"){
+    if(G==="Độ I - Nhẹ (chỉ da/niêm mạc)") H = "Kháng Histamin H1, theo dõi sát 1-2 giờ (nguy cơ phản vệ 2 pha). Chuẩn bị sẵn Adrenaline đề phòng diễn tiến nặng hơn.";
+    else if(G==="Độ II - Trung bình") H = "Adrenaline tiêm bắp NGAY (xem liều bên dưới). Thở oxy. Kháng H1 + Corticoid hỗ trợ. Khí dung Salbutamol nếu co thắt phế quản. Theo dõi sát.";
+    else H = "Adrenaline tiêm bắp NGAY, lặp lại mỗi 5-15 phút nếu chưa đáp ứng. Bù dịch nhanh NaCl 0.9% (xem Bolus dịch bên dưới). Thở oxy lưu lượng cao, đặt đầu thấp chân cao. Nếu không đáp ứng sau 2-3 liều TB: bắt đầu Adrenaline truyền TM liên tục (xem Vận mạch bên dưới) tại ICU. Cân nhắc đặt NKQ sớm nếu phù thanh quản tiến triển.";
+  } else if(isSepsis){
+    H = "Bù dịch tinh thể 10-20 mL/kg/lần (xem Bolus dịch bên dưới), đánh giá lại sau mỗi bolus, có thể tới 40-60 mL/kg trong giờ đầu (thận trọng nếu nghi kèm sốc tim). Cấy máu TRƯỚC kháng sinh; kháng sinh phổ rộng trong vòng 1 giờ. Nếu kháng dịch truyền (sau 40-60 mL/kg): bắt đầu vận mạch ngay - xem lựa chọn và liều cụ thể bên dưới.";
+  } else if(E==="Sốc tim (nghi ngờ)"){
+    H = "THẬN TRỌNG bù dịch - CHỈ 5-10 mL/kg truyền chậm (KHÔNG dùng mức 20 mL/kg), theo dõi sát dấu hiệu quá tải (gan to, ran ẩm). Ưu tiên thuốc tăng co bóp - xem lựa chọn và liều cụ thể bên dưới. Thở oxy/CPAP sớm để giảm công hô hấp và hậu gánh. Lợi tiểu nếu quá tải dịch rõ. Hội chẩn tim mạch nhi khẩn, cân nhắc ECMO nếu sốc trơ.";
+  } else if(E==="Sốc giảm thể tích"){
+    H = "Bù dịch tinh thể đẳng trương 10-20 mL/kg/lần (xem Bolus dịch bên dưới), lặp lại tới 40-60 mL/kg nếu còn giảm tưới máu. Nếu mất máu cấp: ưu tiên truyền máu nhóm phù hợp sớm. Điều trị nguyên nhân nền (bù điện giải, cầm máu...).";
+  } else {
+    H = "Khám lâm sàng toàn diện, hỏi bệnh sử kỹ hơn và làm thêm xét nghiệm trước khi xác định hướng xử trí cụ thể.";
+  }
+  document.getElementById('sTreatment').textContent = H;
+
+  // I — Vận mạch / thuốc vận mạch cụ thể theo cân nặng
+  let I;
+  const w = D; // alias
+  if(E==="Sốc tắc nghẽn (nghi TKMP áp lực/chèn ép tim)"){
+    I = "Không áp dụng - ưu tiên tuyệt đối là giải quyết nguyên nhân cơ học trước.";
+  } else if(E==="Sốc thần kinh (nghi ngờ - chấn thương cột sống cao)"){
+    I = w!=null
+      ? `NORADRENALINE (Norepinephrine) truyền TM liên tục: khởi đầu 0.05-0.1 mcg/kg/phút (${round2(w*0.05)}-${round2(w*0.1)} mcg/phút), tăng dần mỗi 5-10 phút theo đáp ứng HA, thường tới 0.3-0.5 mcg/kg/phút (${round2(w*0.3)}-${round2(w*0.5)} mcg/phút). ATROPINE 0.02 mg/kg TM nếu nhịp chậm có triệu chứng (tối thiểu 0.1 mg, tối đa 0.5-1 mg), có thể lặp lại.`
+      : "NORADRENALINE truyền TM liên tục khởi đầu 0.05-0.1 mcg/kg/phút, tăng dần theo đáp ứng HA tới 0.3-0.5 mcg/kg/phút. ATROPINE 0.02 mg/kg TM nếu nhịp chậm có triệu chứng. Nhập cân nặng để quy đổi liều cụ thể.";
+  } else if(E==="Sốc phản vệ"){
+    if(G==="Độ III - Nặng (Sốc phản vệ thực sự)"){
+      I = w!=null
+        ? `Nếu KHÔNG đáp ứng sau 2-3 liều Adrenaline tiêm bắp: ADRENALINE (Epinephrine) truyền TM liên tục - khởi đầu 0.1 mcg/kg/phút (${round2(w*0.1)} mcg/phút), pha loãng qua bơm tiêm điện, chuẩn độ tăng/giảm mỗi 5-10 phút theo HA và tưới máu, khoảng liều thường dùng 0.05-1 mcg/kg/phút (${round2(w*0.05)}-${round2(w*1)} mcg/phút). Thực hiện tại ICU có theo dõi huyết động liên tục.`
+        : "ADRENALINE truyền TM liên tục nếu không đáp ứng Adrenaline tiêm bắp, khởi đầu 0.1 mcg/kg/phút, khoảng 0.05-1 mcg/kg/phút. Nhập cân nặng để quy đổi liều cụ thể.";
+    } else if(G==="Độ II - Trung bình"){
+      I = "Chưa cần vận mạch truyền TM ở mức độ này - Adrenaline tiêm bắp là đủ. Chuẩn bị sẵn phương án truyền TM nếu diễn tiến nặng hơn.";
+    } else {
+      I = "Chưa cần vận mạch truyền TM ở mức độ nhẹ.";
+    }
+  } else if(isSepsis){
+    if(skin==="Lạnh"){
+      I = w!=null
+        ? `Đầu tay: ADRENALINE (Epinephrine) truyền TM liên tục - khởi đầu 0.05-0.1 mcg/kg/phút (${round2(w*0.05)}-${round2(w*0.1)} mcg/phút), chuẩn độ tăng dần mỗi 5-10 phút theo đáp ứng, thường tới 0.3-1 mcg/kg/phút (${round2(w*0.3)}-${round2(w*1)} mcg/phút). Kháng trị liều cao: phối hợp thêm VASOPRESSIN 0.0002-0.002 UI/kg/phút và/hoặc HYDROCORTISONE liều stress (nếu nghi suy thượng thận tương đối).`
+        : "Đầu tay: ADRENALINE truyền TM liên tục, khởi đầu 0.05-0.1 mcg/kg/phút tới 0.3-1 mcg/kg/phút. Kháng trị: + Vasopressin +/- Hydrocortisone. Nhập cân nặng để quy đổi liều cụ thể.";
+    } else if(skin==="Ấm"){
+      I = w!=null
+        ? `Đầu tay: NORADRENALINE (Norepinephrine) truyền TM liên tục - khởi đầu 0.05-0.1 mcg/kg/phút (${round2(w*0.05)}-${round2(w*0.1)} mcg/phút), chuẩn độ tăng dần mỗi 5-10 phút theo đáp ứng, thường tới 0.3-1 mcg/kg/phút (${round2(w*0.3)}-${round2(w*1)} mcg/phút). Kháng trị liều cao: phối hợp thêm VASOPRESSIN 0.0002-0.002 UI/kg/phút và/hoặc HYDROCORTISONE liều stress.`
+        : "Đầu tay: NORADRENALINE truyền TM liên tục, khởi đầu 0.05-0.1 mcg/kg/phút tới 0.3-1 mcg/kg/phút. Kháng trị: + Vasopressin +/- Hydrocortisone. Nhập cân nặng để quy đổi liều cụ thể.";
+    } else {
+      I = `Chưa rõ sốc ấm/lạnh qua tính chất da (chọn ở mục Khám lâm sàng). Nguyên tắc: sốc LẠNH → ưu tiên Adrenaline; sốc ẤM → ưu tiên Noradrenaline. Khởi đầu 0.05-0.1 mcg/kg/phút${w!=null? ` (${round2(w*0.05)}-${round2(w*0.1)} mcg/phút)`:''}, chuẩn độ theo đáp ứng, thường tới 0.3-1 mcg/kg/phút.`;
+    }
+  } else if(E==="Sốc tim (nghi ngờ)"){
+    I = w!=null
+      ? `Đầu tay: MILRINONE - liều nạp (CHỈ khi huyết động còn ổn định) 50 mcg/kg truyền TM trong 10-60 phút (${round1(w*50)} mcg), sau đó duy trì 0.25-0.75 mcg/kg/phút (${round2(w*0.25)}-${round2(w*0.75)} mcg/phút); THƯỜNG BỎ QUA liều nạp nếu huyết động không ổn định (nguy cơ tụt HA do giãn mạch). Thay thế: DOBUTAMINE 5-20 mcg/kg/phút (${round1(w*5)}-${round1(w*20)} mcg/phút). Nếu tụt HA kèm suy bơm nặng không đáp ứng: phối hợp thêm liều thấp Noradrenaline hoặc Adrenaline.`
+      : "Đầu tay: MILRINONE duy trì 0.25-0.75 mcg/kg/phút (thường bỏ liều nạp nếu huyết động không ổn định). Thay thế: DOBUTAMINE 5-20 mcg/kg/phút. Nhập cân nặng để quy đổi liều cụ thể.";
+  } else if(E==="Sốc giảm thể tích"){
+    I = "Vận mạch KHÔNG phải ưu tiên - tập trung bù dịch/máu đầy đủ trước. Nếu sốc kéo dài dù đã bù đủ dịch, cân nhắc vận mạch tạm thời (Noradrenaline 0.05-0.1 mcg/kg/phút) và tìm nguyên nhân mất dịch/chảy máu tiếp diễn.";
+  } else {
+    I = "—";
+  }
+  document.getElementById('sVasopressor').textContent = I;
+
+  // J — Liều Adrenaline tiêm bắp (mg)
+  let J = null;
+  if(E==="Sốc phản vệ" && G!=="Độ I - Nhẹ (chỉ da/niêm mạc)" && w!=null){
+    J = round2(Math.min(w*0.01, 0.5));
+  }
+  document.getElementById('sAdrenalineIM').textContent = J!=null? J+" mg tiêm bắp (0.01 mg/kg, tối đa 0.5 mg)" : (E==="Sốc phản vệ" && G!=="Độ I - Nhẹ (chỉ da/niêm mạc)"? "Nhập cân nặng để tính liều" : "Không áp dụng cho phân loại/mức độ hiện tại");
+
+  // K — Bolus dịch tinh thể
+  let K = null;
+  if(isSepsis || E==="Sốc giảm thể tích" || (E==="Sốc phản vệ" && G!=="Độ I - Nhẹ (chỉ da/niêm mạc)")){
+    if(w!=null) K = round1(w*20);
+  } else if(E==="Sốc tim (nghi ngờ)"){
+    if(w!=null) K = round1(w*7.5);
+  }
+  let kLabel = "Không áp dụng cho phân loại hiện tại";
+  if(isSepsis || E==="Sốc giảm thể tích" || (E==="Sốc phản vệ" && G!=="Độ I - Nhẹ (chỉ da/niêm mạc)")){
+    kLabel = K!=null? K+" mL (20 mL/kg)" : "Nhập cân nặng để tính";
+  } else if(E==="Sốc tim (nghi ngờ)"){
+    kLabel = K!=null? K+" mL (7.5 mL/kg — THẬN TRỌNG, truyền chậm)" : "Nhập cân nặng để tính";
+  }
+  document.getElementById('sBolus').textContent = kLabel;
+
+  // L — Cảnh báo / lưu ý đặc biệt
+  let Lwarn="";
+  if(F==="Mất bù (tụt HA) - NGUY KỊCH") Lwarn += "⚠ SỐC MẤT BÙ - báo bác sĩ trực/ICU NGAY. ";
+  if(E==="Sốc tim (nghi ngờ)") Lwarn += "⚠ KHÔNG bù 20 mL/kg - chỉ 5-10 mL/kg, theo dõi sát quá tải. ";
+  if(lowSpo2===true) Lwarn += "⚠ SpO2 thấp - hỗ trợ hô hấp ngay. ";
+  if(E==="Sốc phản vệ") Lwarn += "⚠ Theo dõi phản vệ 2 pha tối thiểu 4-6 giờ sau liều Adrenaline cuối. ";
+  if(lactate!=null && lactate>4) Lwarn += "⚠ Lactate cao (>4 mmol/L) - tưới máu mô kém, đánh giá lại đáp ứng điều trị. ";
+  if(glucose!=null && glucose<60) Lwarn += "⚠ Hạ đường huyết - bù Glucose 10% 2-4 mL/kg TM ngay, kiểm tra lại sau 10-15 phút. ";
+  Lwarn = Lwarn.trim();
+  document.getElementById('sWarningCard').style.display = Lwarn? '' : 'none';
+  document.getElementById('sWarning').textContent = Lwarn || "—";
+}
+const SHOCK_FIELDS=["shockName","shockAge","shockWeight","shockHR","shockRR","shockSpo2","shockSbp","shockTemp","shockRefill","shockLactate","shockGlucose","shockSkin","shockMental","shockAllergen","shockHives","shockDyspnea","shockFeverSign","shockInfFocus","shockOverload","shockCHD","shockTraumaBleed","shockDiarrhea","shockPneumo","shockSpine"];
+SHOCK_FIELDS.forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('input', renderShock);
+  el.addEventListener('change', renderShock);
+});
+renderShock();
 
 /* initial route */
 showRoute();
