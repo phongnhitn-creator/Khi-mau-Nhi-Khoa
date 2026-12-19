@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Khí máu Nhi khoa</title>
-<meta name="claude:search" content="Ứng dụng di động cho bác sĩ nhi khoa, gồm 3 công cụ chọn từ màn hình chính: Khí máu (phân tích khí máu động/tĩnh mạch, toan-kiềm, Anion Gap, DKA, đề xuất xử trí), Thở máy (gợi ý cài đặt/điều chỉnh máy thở theo khí máu, bảng PEEP/FiO2, tiêu chuẩn cai máy), và Nuôi dưỡng tĩnh mạch (TPN sơ sinh theo ngày tuổi, cân nặng lúc sinh, % năng lượng từ carbohydrate/đạm/lipid). Mỗi công cụ có luồng riêng: Nhập liệu → Phân tích → Kế hoạch điều trị. Phát triển bởi BS. Phong. Còn gọi là: công cụ ABG nhi, máy tính khí máu, TPN sơ sinh, cài đặt máy thở nhi.">
+<title>PediaAssist</title>
+<meta name="claude:search" content="PediaAssist — ứng dụng di động cho bác sĩ nhi khoa, gồm 3 công cụ chọn từ màn hình chính: Khí máu (phân tích khí máu động/tĩnh mạch, toan-kiềm, Anion Gap, DKA, đề xuất xử trí), Thở máy (đề xuất mode/cài đặt máy thở theo nhóm tuổi và chẩn đoán, đánh giá khí máu và điều chỉnh), và Nuôi dưỡng tĩnh mạch (TPN sơ sinh theo ngày tuổi, cân nặng lúc sinh, % năng lượng từ carbohydrate/đạm/lipid). Mỗi công cụ có luồng riêng: Nhập liệu → Phân tích → Kế hoạch điều trị. Phát triển bởi BS. Phong. Còn gọi là: công cụ ABG nhi, máy tính khí máu, TPN sơ sinh, cài đặt máy thở nhi.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +80,22 @@ h1,h2,h3{font-family:var(--font-display); text-wrap:balance; margin:0;}
 }
 .theme-btn svg,.backbtn svg{width:17px; height:17px;}
 .byline{margin:1px 0 0; font-size:.7rem; font-weight:700; color:var(--accent); letter-spacing:.03em;}
+
+/* faint background watermark */
+.watermark{
+  position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+}
+.watermark-grid{
+  position:absolute; top:50%; left:50%; width:260vw; height:260vh;
+  transform:translate(-50%,-50%) rotate(-28deg);
+  display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(7,1fr);
+  align-items:center; justify-items:center;
+}
+.watermark-grid span{
+  font-family:var(--font-display); font-weight:600; font-size:1.05rem; white-space:nowrap;
+  color:var(--accent); opacity:.07;
+}
+.appbar, main, .tabbar{ position:relative; z-index:1; }
 
 /* ============ LAYOUT ============ */
 main{max-width:640px; margin:0 auto; padding:14px 16px 24px;}
@@ -225,7 +241,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
       </a>
       <div>
-        <h1>Khí máu Nhi khoa</h1>
+        <h1>PediaAssist</h1>
         <p class="byline">BS. Phong</p>
         <p id="patientChip">Chọn công cụ bên dưới</p>
       </div>
@@ -235,6 +251,10 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
     </button>
   </div>
 </header>
+
+<div class="watermark" aria-hidden="true">
+  <div class="watermark-grid" id="watermarkGrid"></div>
+</div>
 
 <main>
 
@@ -737,6 +757,12 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 </nav>
 
 <script>
+/* faint background watermark */
+(function(){
+  const grid=document.getElementById('watermarkGrid');
+  if(grid) grid.innerHTML = Array.from({length:28}).map(()=>'<span>BS. Phong</span>').join('');
+})();
+
 /* ============================================================
    THEME TOGGLE
 ============================================================ */
