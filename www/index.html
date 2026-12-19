@@ -638,63 +638,216 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
 <div class="subpanel active" id="panel-neo-input">
   <div class="card">
     <div class="toprule"></div>
-    <h2>Nuôi dưỡng tĩnh mạch (TPN) ở trẻ sơ sinh</h2>
-    <p class="note">Tính theo cân nặng, phân loại cân nặng lúc sinh/tuổi thai và ngày tuổi hiện tại. Công cụ hỗ trợ — luôn đối chiếu y lệnh dinh dưỡng của bác sĩ sơ sinh/ICU và protocol pha chế dịch truyền tại đơn vị.</p>
+    <h2>1. Thông tin chung</h2>
+    <p class="note">Phác đồ tham khảo nuôi dưỡng sơ sinh/nhũ nhi theo tuổi và bệnh cảnh lâm sàng. Không thay thế phác đồ đơn vị hay chỉ định bác sĩ điều trị.</p>
     <div class="field-grid">
       <div class="field full"><label for="neoName">Họ và tên</label><input id="neoName" type="text" autocomplete="off"></div>
-      <div class="field"><label for="neoWeight">Cân nặng hiện tại (kg)</label><input id="neoWeight" type="number" step="0.01" min="0" value="3.2"></div>
-      <div class="field"><label for="neoDay">Ngày tuổi (ngày sau sinh)</label><input id="neoDay" type="number" min="1" value="2"></div>
-      <div class="field full"><label for="neoGA">Phân loại cân nặng lúc sinh / tuổi thai</label>
-        <select id="neoGA">
-          <option value="elbw">Cực non / ELBW (&lt;1000g lúc sinh)</option>
-          <option value="vlbw">Rất nhẹ cân / VLBW (1000-1500g)</option>
-          <option value="lbw">Nhẹ cân (1500-2500g)</option>
-          <option value="term" selected>Đủ tháng (≥37 tuần, ≥2500g)</option>
+      <div class="field full"><label for="neoAgeGroup">Nhóm tuổi</label>
+        <select id="neoAgeGroup">
+          <option value="elbw">Non tháng cực nhẹ cân (&lt;1000g, &lt;28 tuần)</option>
+          <option value="vlbw" selected>Non tháng rất nhẹ cân (1000–1500g, 28–32 tuần)</option>
+          <option value="lbw">Non tháng muộn/nhẹ cân (1500–2500g, 32–36 tuần)</option>
+          <option value="term">Đủ tháng (≥2500g, ≥37 tuần)</option>
+          <option value="infant">Nhũ nhi 1–12 tháng</option>
         </select>
       </div>
+      <div class="field"><label for="neoDay">Ngày tuổi (ngày sau sinh) <span class="hint">- bỏ qua nếu là nhũ nhi</span></label><input id="neoDay" type="number" min="1" value="2"></div>
+      <div class="field"><label for="neoWeight">Cân nặng hiện tại (kg)</label><input id="neoWeight" type="number" step="0.01" min="0" value="1.4"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Bệnh cảnh lâm sàng</h2>
+    <div class="field-grid">
+      <div class="field full"><label for="neoScenario">Chọn bệnh cảnh phù hợp nhất</label>
+        <select id="neoScenario">
+          <option value="stable">Ổn định, bú tốt, không triệu chứng</option>
+          <option value="jaundice">Vàng da tăng bilirubin, đang chiếu đèn</option>
+          <option value="fever">Sốt (&gt;37,5°C)</option>
+          <option value="hypoglycemia">Hạ đường huyết sơ sinh</option>
+          <option value="sepsis_stable" selected>Nhiễm trùng sơ sinh/nhiễm trùng huyết, huyết động ổn</option>
+          <option value="septic_shock">Sốc nhiễm trùng/huyết động không ổn</option>
+          <option value="resp_mild">Suy hô hấp nhẹ–trung bình (thở oxy, CPAP)</option>
+          <option value="vent_pressor">Thở máy xâm nhập, dùng vận mạch liều cao</option>
+          <option value="hie_cooling">Ngạt chu sinh/bệnh não thiếu oxy-thiếu máu, đang hạ thân nhiệt điều trị</option>
+          <option value="nec">Chướng bụng, dịch dạ dày tồn lưu nhiều, nghi NEC</option>
+          <option value="diarrhea">Tiêu chảy cấp/nôn nhiều, có dấu mất nước</option>
+          <option value="chd_overload">Suy tim/còn ống động mạch ý nghĩa huyết động, quá tải dịch</option>
+          <option value="renal_failure">Suy thận thiểu niệu/vô niệu</option>
+        </select>
+      </div>
+      <div class="field" id="neoFeverField" style="display:none;"><label for="neoTemp">Nhiệt độ (°C)</label><input id="neoTemp" type="number" step="0.1" value="38.5"></div>
+      <div class="field full" id="neoDiarrheaField" style="display:none;"><label for="neoDehydration">Mức độ mất nước</label>
+        <select id="neoDehydration">
+          <option value="5">Nhẹ (~5% cân nặng)</option>
+          <option value="7.5" selected>Trung bình (5–10% cân nặng)</option>
+          <option value="12">Nặng (&gt;10% cân nặng)</option>
+        </select>
+      </div>
+      <div class="field" id="neoDrainField" style="display:none;"><label for="neoDrain">Dịch dẫn lưu sonde dạ dày (mL/ngày)</label><input id="neoDrain" type="number" min="0" value="0"></div>
+      <div class="field" id="neoUrineField" style="display:none;"><label for="neoUrine">Lượng nước tiểu đo được (mL/ngày)</label><input id="neoUrine" type="number" min="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Nuôi ăn đường ruột (nếu có)</h2>
+    <div class="field-grid">
+      <div class="field"><label for="neoFeedsPerDay">Số cữ / ngày</label><input id="neoFeedsPerDay" type="number" min="0" value="8"></div>
+      <div class="field"><label for="neoFeedVolume">Thể tích mỗi cữ (mL)</label><input id="neoFeedVolume" type="number" min="0" step="0.1" value="1.75"></div>
+      <div class="field full"><label for="neoFeedKcal">Năng lượng của sữa (kcal/mL) <span class="hint">- mặc định sữa mẹ 0,67</span></label><input id="neoFeedKcal" type="number" step="0.01" min="0" value="0.67"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Dịch thuốc TM &amp; dịch khác</h2>
+    <div class="field-grid">
+      <div class="field full"><label for="neoDrugFluid">Tổng dịch pha thuốc TM + dịch khác (mL/ngày)</label><input id="neoDrugFluid" type="number" min="0" step="0.1" value="13"></div>
+      <div class="field full"><p class="note" style="margin:0;">Σ [thể tích dung môi pha mỗi loại thuốc (mL) × số lần dùng/ngày] (kháng sinh, vận mạch, điện giải bổ sung riêng...) + dịch giữ đường truyền (KVO), chế phẩm máu, dịch rửa/bơm sonde...</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. Dung dịch nuôi dưỡng tĩnh mạch (S0–S4)</h2>
+    <div class="field-grid">
+      <div class="field full"><label for="neoSType">Loại dung dịch S</label>
+        <select id="neoSType">
+          <option value="S0">S0 — không điện giải (khởi đầu)</option>
+          <option value="S1" selected>S1 — đầy đủ điện giải + calci</option>
+          <option value="S2">S2 — đầy đủ điện giải + calci, ít đạm hơn S1</option>
+          <option value="S3">S3 — có điện giải, không calci</option>
+          <option value="S4">S4 — NaCl 0,9% đẳng trương, không calci</option>
+        </select>
+      </div>
+      <div class="field full"><label for="neoSVolume">Thể tích dung dịch S muốn pha (mL) <span class="hint">- để trống để dùng V dịch TM tính ở Kế hoạch</span></label><input id="neoSVolume" type="number" min="0" step="0.1"></div>
     </div>
   </div>
 </div>
 
 <div class="subpanel" id="panel-neo-analysis">
   <div class="card">
-    <h2 id="neoPhaseTitle">—</h2>
-    <div class="kv"><span class="k">Dịch tổng mục tiêu</span><span class="v" id="neoFluid">—</span></div>
-    <div class="kv"><span class="k">Tốc độ truyền Glucose (GIR)</span><span class="v" id="neoGIR">—</span></div>
-    <div class="kv"><span class="k">Đạm (Amino acid) TM</span><span class="v" id="neoProtein">—</span></div>
-    <div class="kv"><span class="k">Lipid (nhũ dịch béo TM)</span><span class="v" id="neoLipid">—</span></div>
-    <div class="kv"><span class="k">Tổng năng lượng ước tính</span><span class="v" id="neoKcal">—</span></div>
+    <h2>Bước 1 — Nhu cầu dịch cơ bản</h2>
+    <div class="kv"><span class="k">Nhóm tuổi</span><span class="v" id="neoClassAge">—</span></div>
+    <div class="kv"><span class="k">Giai đoạn (ngày tuổi)</span><span class="v" id="neoClassDay">—</span></div>
+    <div class="kv"><span class="k">Cân nặng hiện tại</span><span class="v" id="neoClassWeight">—</span></div>
+    <div class="kv"><span class="k">Nhu cầu dịch cơ bản (khoảng tham khảo)</span><span class="v" id="neoBaseRange">—</span></div>
+    <div class="kv"><span class="k">Nhu cầu dịch cơ bản đã chọn</span><span class="v" id="neoBaseChosen">—</span></div>
   </div>
 
   <div class="card">
-    <h2>% Năng lượng mong muốn theo nguồn cung cấp</h2>
-    <div class="enbar" id="neoEnbar"><div class="carb"></div><div class="prot"></div><div class="lip"></div></div>
-    <div class="enlegend">
-      <span><span class="swatch" style="background:var(--accent)"></span>Carbohydrate <b id="neoPctCarb">—</b></span>
-      <span><span class="swatch" style="background:var(--warn)"></span>Đạm <b id="neoPctProt">—</b></span>
-      <span><span class="swatch" style="background:var(--crit)"></span>Lipid <b id="neoPctLip">—</b></span>
-    </div>
-    <p class="explain" id="neoEnergyFlag">—</p>
-    <p class="note">Tỷ lệ tham khảo cho PN sơ sinh cân đối: Carbohydrate ~45-65%, Đạm ~10-15% (ưu tiên đạt g/kg/ngày mục tiêu hơn là ép theo %), Lipid ~25-40% tổng năng lượng (tránh &lt;3-4% nếu kéo dài — nguy cơ thiếu acid béo thiết yếu; tránh &gt;45-50% — nguy cơ không dung nạp lipid).</p>
+    <h2>Bệnh cảnh lâm sàng đã chọn</h2>
+    <div class="kv"><span class="k">Bệnh cảnh</span><span class="v" id="neoScenarioLabel">—</span></div>
+    <p class="explain"><b>Đường nuôi ăn khuyến cáo:</b> <span id="neoRouteText">—</span></p>
+    <p class="explain"><b>Điều chỉnh dịch:</b> <span id="neoAdjustText">—</span></p>
+    <p class="explain"><b>Theo dõi trọng tâm:</b> <span id="neoMonitorText">—</span></p>
   </div>
+
+  <div class="card">
+    <h2>Nhu cầu dịch sau điều chỉnh</h2>
+    <div class="kv"><span class="k">Nhu cầu dịch/kg sau điều chỉnh</span><span class="v" id="neoAdjustedPerKg">—</span></div>
+    <div class="kv"><span class="k">Tổng nhu cầu dịch/ngày (Bước 1)</span><span class="v" id="neoTotalNeed">—</span></div>
+  </div>
+
+  <div class="warnbanner" id="neoSpecialWarning" style="display:none;"></div>
 </div>
 
 <div class="subpanel" id="panel-neo-plan">
   <div class="card">
     <div class="toprule"></div>
-    <h2>Điện giải &amp; theo dõi theo giai đoạn</h2>
-    <p class="explain" id="neoElectrolytes">—</p>
-    <p class="note">Theo dõi: đường huyết mỗi 4-6 giờ đầu; điện giải đồ + Calci/Phospho mỗi ngày trong tuần đầu; Triglyceride nếu tăng tốc độ lipid nhanh hoặc nghi không dung nạp; cân nặng hàng ngày; Bilirubin/men gan nếu nuôi ăn TM kéo dài &gt;2 tuần.</p>
+    <h2>Bước 2 — Dịch đã/sẽ cung cấp qua đường khác</h2>
+    <div class="kv"><span class="k">(a) Dịch từ sữa/ăn qua sonde</span><span class="v" id="neoMilkFluid">—</span></div>
+    <div class="kv"><span class="k">(b)+(c) Dịch thuốc TM + dịch khác</span><span class="v" id="neoDrugFluidOut">—</span></div>
   </div>
 
   <div class="card">
-    <h2>Chuyển dần sang nuôi ăn đường ruột (enteral)</h2>
-    <p class="explain">• Bắt đầu ăn nhỏ giọt "trophic feeds" 10-20 mL/kg/ngày sớm nếu huyết động ổn định, không có chống chỉ định ngoại khoa/nghi viêm ruột hoại tử (NEC).<br>• Tăng dần 15-30 mL/kg/ngày theo dung nạp (chậm hơn ở trẻ cực non/nhẹ cân hoặc có yếu tố nguy cơ NEC).<br>• Mục tiêu nuôi ăn đường ruột hoàn toàn: ~150-160 mL/kg/ngày, năng lượng 110-130 kcal/kg/ngày (có thể đến 150 kcal/kg/ngày nếu cần bắt kịp tăng trưởng).<br>• Giảm dần rồi ngừng nuôi ăn TM khi enteral dung nạp tốt ≥120-150 mL/kg/ngày.</p>
+    <h2>Bước 3–4 — Dịch tĩnh mạch cần truyền</h2>
+    <div class="kv"><span class="k">Dịch tĩnh mạch (nuôi dưỡng + duy trì) cần truyền</span><span class="v" id="neoVTM">—</span></div>
+    <p class="explain" id="neoVTMWarning">—</p>
+    <div class="kv"><span class="k">Tốc độ truyền</span><span class="v" id="neoRate">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Quy đổi dung dịch S đã chọn</h2>
+    <div class="kv"><span class="k">Dung dịch</span><span class="v" id="neoSLabel">—</span></div>
+    <div class="kv"><span class="k">Thể tích pha</span><span class="v" id="neoSVolOut">—</span></div>
+    <div class="scrollx">
+      <table class="reftab">
+        <thead><tr><th>Thành phần</th><th>Tỷ lệ /100mL</th><th>Thể tích quy đổi</th></tr></thead>
+        <tbody id="neoSBreakdownBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Năng lượng</h2>
+    <div class="kv"><span class="k">Năng lượng từ dung dịch TPN</span><span class="v" id="neoKcalTPN">—</span></div>
+    <div class="kv"><span class="k">Năng lượng từ sữa/ăn đường ruột</span><span class="v" id="neoKcalMilk">—</span></div>
+    <div class="kv"><span class="k">Tổng năng lượng trong ngày</span><span class="v" id="neoKcalTotal">—</span></div>
+    <div class="kv"><span class="k">Quy theo cân nặng</span><span class="v" id="neoKcalPerKg">—</span></div>
+  </div>
+
+  <div class="warnbanner">
+    Dịch bù sốc/hồi sức cấp (bolus) KHÔNG tính vào công thức duy trì này. Nếu dịch tĩnh mạch cần truyền ≤ 0 (dịch thuốc + sữa đã vượt tổng nhu cầu), xem lại y lệnh thuốc/số cữ ăn, không ép truyền âm thể tích — báo bác sĩ điều trị. Khi điều chỉnh liều thuốc hoặc số cữ ăn phải tính lại từ Bước 2. Dùng cân nặng cập nhật trong ngày, không dùng cân nặng lúc sinh cho trẻ đang thay đổi cân nhanh. Mọi con số là khoảng tham khảo — phải đối chiếu phác đồ đơn vị và chỉ định của bác sĩ điều trị.
+  </div>
+</div>
+
+<div class="subpanel" id="panel-neo-reference">
+  <div class="card">
+    <h2>Nhu cầu dịch cơ bản theo nhóm tuổi (mL/kg/ngày)</h2>
+    <div class="scrollx">
+      <table class="reftab" style="font-size:.72rem;">
+        <thead><tr><th>Nhóm tuổi</th><th>Ngày 1</th><th>Ngày 2</th><th>Ngày 3</th><th>Ngày 4–7</th><th>Sau ngày 7</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">Non tháng cực nhẹ cân (&lt;1000g,&lt;28 tuần)</td><td>80–100</td><td>100–120</td><td>120–140</td><td>140–160</td><td>150–180*</td></tr>
+          <tr><td style="text-align:left">Non tháng rất nhẹ cân (1000–1500g,28–32 tuần)</td><td>70–90</td><td>90–110</td><td>110–130</td><td>130–150</td><td>150–160</td></tr>
+          <tr><td style="text-align:left">Non tháng muộn/nhẹ cân (1500–2500g,32–36 tuần)</td><td>60–80</td><td>80–100</td><td>100–120</td><td>120–140</td><td>140–160</td></tr>
+          <tr><td style="text-align:left">Đủ tháng (≥2500g,≥37 tuần)</td><td>60–80</td><td>80–100</td><td>100–120</td><td>120–150</td><td>140–160</td></tr>
+          <tr><td style="text-align:left">Nhũ nhi 1–12 tháng</td><td colspan="5">120–150 (Holliday-Segar: 100mL/kg cho 10kg đầu tiên)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">*Tối đa ~200 nếu mất nước qua da nhiều. Tăng/giảm theo các yếu tố bên dưới.</p>
+  </div>
+
+  <div class="card">
+    <h2>Yếu tố làm tăng/giảm nhu cầu dịch cơ bản</h2>
+    <p class="explain"><b>Tăng:</b> Sưởi ấm giường sưởi hở +10–20% · Chiếu đèn vàng da +10–20% · Sốt +10–12%/°C trên 37,5°C · Thở nhanh/oxy ẩm không đủ +10–20%.</p>
+    <p class="explain"><b>Giảm:</b> Thở máy có đầm ẩm tốt −10–20% · Lồng ấp độ ẩm cao −10–20% · Suy tim/PDA/suy thận thiểu niệu: hạn chế theo bệnh cảnh riêng.</p>
+  </div>
+
+  <div class="card">
+    <h2>Tỷ lệ thành phần dung dịch S0–S4 (mL thành phần / 100mL dung dịch)</h2>
+    <div class="scrollx">
+      <table class="reftab" style="font-size:.72rem;">
+        <thead><tr><th>Thành phần</th><th>S0</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">Vaminolact 6,5%</td><td>50,77</td><td>46,15</td><td>38,46</td><td>46,15</td><td>38,46</td></tr>
+          <tr><td style="text-align:left">Glucose 30%</td><td>33,33</td><td>41,67</td><td>41,67</td><td>33,33</td><td>33,33</td></tr>
+          <tr><td style="text-align:left">NaCl 10%</td><td>—</td><td>1,76</td><td>1,76</td><td>1,76</td><td>—</td></tr>
+          <tr><td style="text-align:left">NaCl 0,9%</td><td>—</td><td>—</td><td>—</td><td>—</td><td>19,50</td></tr>
+          <tr><td style="text-align:left">KCl 10%</td><td>—</td><td>1,49</td><td>1,49</td><td>1,49</td><td>1,49</td></tr>
+          <tr><td style="text-align:left">Calci gluconat 10%</td><td>—</td><td>4,30</td><td>4,30</td><td>—</td><td>—</td></tr>
+          <tr><td style="text-align:left">MgSO4 15%</td><td>—</td><td>0,20</td><td>0,20</td><td>0,20</td><td>0,20</td></tr>
+          <tr><td style="text-align:left">Nước cất pha tiêm</td><td>15,90</td><td>4,43</td><td>12,12</td><td>17,06</td><td>7,01</td></tr>
+          <tr><td style="text-align:left"><b>Năng lượng (kcal/100mL)</b></td><td>46,18</td><td>53,58</td><td>51,73</td><td>45,08</td><td>43,23</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">S0 không điện giải (dung dịch khởi đầu); S1/S2 đầy đủ điện giải + calci (S2 ít đạm hơn S1, nhiều nước hơn); S3 có điện giải nhưng không calci; S4 dùng NaCl 0,9% đẳng trương thay NaCl 10% và không calci. Chỉ định chọn loại nào do phác đồ đơn vị và bác sĩ điều trị quyết định (đường truyền trung tâm/ngoại biên, nhu cầu calci, ngày điều trị...).</p>
+  </div>
+
+  <div class="card">
+    <h2>Quy đổi điện giải (tham khảo thêm)</h2>
+    <div class="kv"><span class="k">NaCl 10%</span><span class="v">~1,7 mEq Na⁺/mL</span></div>
+    <div class="kv"><span class="k">NaCl 0,9%</span><span class="v">~0,15 mEq Na⁺/mL</span></div>
+    <div class="kv"><span class="k">KCl 10%</span><span class="v">~1,3 mEq K⁺/mL</span></div>
+    <div class="kv"><span class="k">Calci gluconat 10%</span><span class="v">~0,45 mEq Ca²⁺/mL</span></div>
+    <div class="kv"><span class="k">MgSO4 15%</span><span class="v">~1,2 mEq Mg²⁺/mL</span></div>
+    <p class="note">Nhu cầu khuyến cáo để đối chiếu: Na⁺/K⁺ 2–4 mEq/kg/ngày; Ca²⁺ 1–2 mEq/kg/ngày; Mg²⁺ 0,3–0,5 mEq/kg/ngày.</p>
   </div>
 
   <div class="card">
     <h2>Tài liệu tham khảo</h2>
-    <p class="note">ESPGHAN/ESPEN 2018; NICE NG154 2020; Australasian Neonatal Parenteral Nutrition consensus 2017/2022; Wisconsin NICU Fluids/Electrolytes/TPN chapter.</p>
+    <p class="note">Công thức dung dịch S0–S4: tổng hợp từ tệp VMEC_HL_THONG_TIN_NANG_LUONG.xlsx (dẫn: Thông tin sản phẩm Vaminolact; Parenteral Nutrition (2017), Kathleen M. Gura, Pharm.D., BCNSP). Nhu cầu dịch theo tuổi: Cloherty's Manual of Neonatal Care, Avery's Diseases of the Newborn; ESPGHAN/ESPEN/ESPR Pediatric Parenteral Nutrition Guidelines. Bắt buộc đối chiếu phác đồ điều trị hiện hành của đơn vị và chỉ định bác sĩ trước khi áp dụng.</p>
   </div>
 </div>
 
@@ -754,6 +907,10 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 3h6v3H9z"></path><path d="m9 13 2 2 4-4"></path></svg>
     Kế hoạch
   </a>
+  <a href="#neo/reference" data-sub="reference">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path></svg>
+    Tham chiếu
+  </a>
 </nav>
 
 <script>
@@ -791,7 +948,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
    ROUTING: home + 3 independent modules, each with subtabs
 ============================================================ */
 const MODULES=['home','abg','vent','neo'];
-const SUBTABS={abg:['input','results','management','reference'], vent:['input','analysis','plan','reference'], neo:['input','analysis','plan']};
+const SUBTABS={abg:['input','results','management','reference'], vent:['input','analysis','plan','reference'], neo:['input','analysis','plan','reference']};
 
 function parseRoute(){
   const h=(location.hash||'#home').slice(1);
@@ -1355,73 +1512,202 @@ VENT_FIELDS.forEach(id=>{
 renderVent();
 
 /* ============================================================
-   MODULE: NUÔI DƯỠNG TĨNH MẠCH (TPN sơ sinh)
+   MODULE: NUÔI DƯỠNG — phác đồ dịch theo tuổi + bệnh cảnh + TPN S0-S4
+   (khớp tài liệu "Phác đồ nuôi dưỡng sơ sinh - nhũ nhi theo tuổi và lâm sàng")
 ============================================================ */
-const NEO_CATS = {
-  elbw:{label:"Cực non / ELBW (<1000g)", f0:90, fstep:20, fmax:160, p0:2,   pstep:0.5, pmax:4,   l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:12},
-  vlbw:{label:"Rất nhẹ cân / VLBW (1000-1500g)", f0:80, fstep:20, fmax:160, p0:2,   pstep:0.5, pmax:4,   l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:12},
-  lbw: {label:"Nhẹ cân (1500-2500g)", f0:70, fstep:15, fmax:150, p0:1.5, pstep:0.5, pmax:3.5, l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:11},
-  term:{label:"Đủ tháng (≥2500g)", f0:60, fstep:15, fmax:150, p0:1.5, pstep:0.5, pmax:3,   l0:1, lstep:0.5, lmax:3,   g0:5, gstep:1.5, gmax:10},
+const NEO_AGE_GROUPS = {
+  elbw: {label:"Non tháng cực nhẹ cân (<1000g, <28 tuần)", day1:[80,100], day2:[100,120], day3:[120,140], day4_7:[140,160], after7:[150,180]},
+  vlbw: {label:"Non tháng rất nhẹ cân (1000–1500g, 28–32 tuần)", day1:[70,90], day2:[90,110], day3:[110,130], day4_7:[130,150], after7:[150,160]},
+  lbw:  {label:"Non tháng muộn/nhẹ cân (1500–2500g, 32–36 tuần)", day1:[60,80], day2:[80,100], day3:[100,120], day4_7:[120,140], after7:[140,160]},
+  term: {label:"Đủ tháng (≥2500g, ≥37 tuần)", day1:[60,80], day2:[80,100], day3:[100,120], day4_7:[120,150], after7:[140,160]},
+  infant:{label:"Nhũ nhi 1–12 tháng", fixed:[120,150]},
 };
-function neoCalc(weight, catKey, day){
-  const cat = NEO_CATS[catKey] || NEO_CATS.term;
+function neoFluidRange(ageKey, day){
+  const ag = NEO_AGE_GROUPS[ageKey];
+  if(ag.fixed) return {range:ag.fixed, dayLabel:"Duy trì (Holliday-Segar)"};
   const d = Math.max(1, day||1);
-  const fluid   = Math.min(cat.f0+(d-1)*cat.fstep, cat.fmax);
-  const protein = Math.min(cat.p0+(d-1)*cat.pstep, cat.pmax);
-  const lipid   = Math.min(cat.l0+(d-1)*cat.lstep, cat.lmax);
-  const gir     = Math.min(cat.g0+(d-1)*cat.gstep, cat.gmax);
-  const carbG = gir*1.44;
-  const kcalCarb = carbG*3.4;
-  const kcalProt = protein*4;
-  const kcalLip  = lipid*9;
-  const totalKcal = kcalCarb+kcalProt+kcalLip;
-  const pctCarb = totalKcal? kcalCarb/totalKcal*100 : 0;
-  const pctProt = totalKcal? kcalProt/totalKcal*100 : 0;
-  const pctLip  = totalKcal? kcalLip/totalKcal*100  : 0;
-  let phase;
-  if(d===1) phase="Ngày 1 — Giai đoạn chuyển tiếp (hạn chế dịch, khởi đầu tối thiểu)";
-  else if(d<=3) phase="Ngày "+d+" — Giai đoạn tăng dần";
-  else if(d<=7) phase="Ngày "+d+" — Tiến đến mục tiêu ổn định";
-  else phase="Ngày "+d+" — Giai đoạn tăng trưởng/ổn định";
-  const flags=[];
-  if(pctLip<25) flags.push("Tỷ lệ năng lượng từ lipid còn thấp (<25%) — phù hợp ở giai đoạn đầu, cần tăng dần; tránh kéo dài >1-2 tuần ở mức rất thấp để phòng thiếu acid béo thiết yếu.");
-  if(pctLip>40) flags.push("Tỷ lệ năng lượng từ lipid khá cao (>40%) — kiểm tra Triglyceride máu, cân nhắc không tăng thêm lipid.");
-  if(pctProt<10) flags.push("Tỷ lệ năng lượng từ đạm thấp (<10%) — vẫn ưu tiên đạt mục tiêu g/kg/ngày theo phân loại hơn là ép theo %.");
-  if(pctProt>20) flags.push("Tỷ lệ năng lượng từ đạm khá cao (>20%) — xem lại tổng liều đạm so với cân nặng.");
-  const electro = d<=2
-    ? "Natri: 0 mmol/kg/ngày (chờ lợi tiểu sinh lý, trừ khi Natri máu thấp do nguyên nhân khác) · Kali: 0 cho đến khi xác nhận có nước tiểu tốt và chức năng thận ổn, sau đó 1-2 mmol/kg/ngày · Calci: 1-2 mmol/kg/ngày từ ngày 1 (có thể 2-4 mmol/kg/ngày ở trẻ cực non)."
-    : "Natri: 2-3 mmol/kg/ngày (tăng hơn nếu mất Natri qua thận ở trẻ cực non) · Kali: 1-3 mmol/kg/ngày theo đáp ứng và chức năng thận · Calci: 1-2 mmol/kg/ngày · Phospho: 1-2 mmol/kg/ngày, giữ tỷ lệ Ca:P gần 1:1 (mol) để phòng bệnh xương chuyển hoá ở trẻ non tháng.";
-  return {cat, d, fluid, protein, lipid, gir, carbG, kcalCarb, kcalProt, kcalLip, totalKcal, pctCarb, pctProt, pctLip, phase, flags, electro};
+  if(d===1) return {range:ag.day1, dayLabel:"Ngày 1"};
+  if(d===2) return {range:ag.day2, dayLabel:"Ngày 2"};
+  if(d===3) return {range:ag.day3, dayLabel:"Ngày 3"};
+  if(d<=7)  return {range:ag.day4_7, dayLabel:"Ngày "+d+" (4–7)"};
+  return {range:ag.after7, dayLabel:"Ngày "+d+" (sau ngày 7)"};
 }
+
+const NEO_SCENARIOS = {
+  stable:        {label:"Ổn định, bú tốt, không triệu chứng", route:"Bú mẹ/sữa công thức theo nhu cầu, tăng dần thể tích mỗi cữ", kind:"pct", pct:0, monitor:"Cân nặng hàng ngày, lượng nước tiểu"},
+  jaundice:      {label:"Vàng da tăng bilirubin, đang chiếu đèn", route:"Tiếp tục bú mẹ/sữa, tăng số cữ nếu có thể", kind:"pct", pct:0.15, adjText:"+10–20% nhu cầu cơ bản (bù mất nước qua da do đèn)", monitor:"Cân nặng, Na máu, bilirubin mỗi 12–24h"},
+  fever:         {label:"Sốt (>37,5°C)", route:"Đường ruột nếu dung nạp được", kind:"temp", perDegree:0.11, monitor:"Dấu mất nước kèm theo"},
+  hypoglycemia:  {label:"Hạ đường huyết sơ sinh", route:"Tăng số cữ/tốc độ ăn; nặng → bolus Glucose 10% 2mL/kg TM + truyền duy trì", kind:"special", adjText:"Theo phác đồ hạ đường huyết riêng: GIR 6–8 mg/kg/phút, điều chỉnh theo đường huyết — không áp dụng công thức % dịch ở đây.", monitor:"Đường huyết mao mạch mỗi 30–60 phút đến khi ổn định"},
+  sepsis_stable: {label:"Nhiễm trùng sơ sinh/nhiễm trùng huyết, huyết động ổn", route:"Nuôi ăn tối thiểu đường ruột (trophic feeds 10–20mL/kg/ngày) phối hợp TPN", kind:"pct", pct:0, adjText:"Theo nhu cầu cơ bản, tăng nếu mất dịch qua thoát mạch", monitor:"Bụng, dịch dạ dày tồn lưu trước mỗi cữ"},
+  septic_shock:  {label:"Sốc nhiễm trùng/huyết động không ổn", route:"NPO hoàn toàn trong giai đoạn sốc", kind:"special", adjText:"Bù dịch chống sốc theo phác đồ riêng — KHÔNG tính trong công thức duy trì này.", monitor:"HA, mạch, CRT, lượng nước tiểu"},
+  resp_mild:     {label:"Suy hô hấp nhẹ–trung bình (thở oxy, CPAP)", route:"Trophic feeds sớm, tăng dần thận trọng", kind:"pct", pct:0, adjText:"Nhu cầu cơ bản; hạn chế nhẹ nếu nguy cơ phù phổi/còn ống động mạch", monitor:"Kiểm tra bụng, dịch tồn lưu trước mỗi cữ"},
+  vent_pressor:  {label:"Thở máy xâm nhập, dùng vận mạch liều cao", route:"Trophic feeds hoặc NPO tùy mức độ ổn định, TPN hỗ trợ chính", kind:"special", adjText:"Cá thể hóa theo CVP/huyết áp; thường hạn chế nếu phù — không áp dụng công thức % cố định.", monitor:"CVP, huyết áp, cân bằng dịch xuất-nhập"},
+  hie_cooling:   {label:"Ngạt chu sinh/bệnh não thiếu oxy-thiếu máu, đang hạ thân nhiệt điều trị", route:"NPO hoặc trophic feeds tối thiểu trong 72h hạ thân nhiệt", kind:"special", adjText:"Hạn chế dịch nhẹ (nguy cơ phù não/SIADH) — mức hạn chế cụ thể do bác sĩ quyết định, tài liệu gốc không nêu số % cố định.", monitor:"Na máu, lượng nước tiểu, dấu hiệu thần kinh"},
+  nec:           {label:"Chướng bụng, dịch dạ dày tồn lưu nhiều, nghi NEC", route:"NPO hoàn toàn, đặt sonde dạ dày hút liên tục", kind:"drain", adjText:"TPN toàn phần + bù thêm dịch mất qua dẫn lưu (mL đối mL hoặc theo điện giải dịch dẫn lưu)", monitor:"Xquang bụng, bạch cầu, CRP, toàn trạng"},
+  diarrhea:      {label:"Tiêu chảy cấp/nôn nhiều, có dấu mất nước", route:"Bù dịch theo mức độ mất nước; ORS hoặc TM tùy mức độ", kind:"deficit", adjText:"Dịch cơ bản + dịch thiếu hụt + dịch mất tiếp diễn (dịch mất tiếp diễn cần theo dõi lâm sàng, không có công thức cố định)", monitor:"Cân nặng, điện giải đồ, dấu mất nước"},
+  chd_overload:  {label:"Suy tim/còn ống động mạch ý nghĩa huyết động, quá tải dịch", route:"Tiếp tục đường ruột nếu dung nạp", kind:"pct", pct:-0.15, adjText:"Hạn chế dịch (giảm ~10–20% nhu cầu cơ bản), phối hợp lợi tiểu theo chỉ định", monitor:"Cân nặng hàng ngày, ran phổi, gợi ý suy tim"},
+  renal_failure: {label:"Suy thận thiểu niệu/vô niệu", route:"Duy trì đường ruột nếu được", kind:"renal", adjText:"Hạn chế dịch = lượng nước tiểu + mất không nhận biết (không tính bù dịch thiếu hụt trước đó) — tài liệu gốc không nêu trị số mất không nhận biết cụ thể, cần theo phác đồ đơn vị.", monitor:"Creatinine, Kali máu, cân bằng xuất-nhập"},
+};
+
+const NEO_S_SOLUTIONS = {
+  S0:{label:"S0 — không điện giải (khởi đầu)", vaminolact:50.77, glucose30:33.33, nacl10:0, nacl09:0, kcl10:0, calci:0, mgso4:0, water:15.90, kcal100:46.18},
+  S1:{label:"S1 — đầy đủ điện giải + calci", vaminolact:46.15, glucose30:41.67, nacl10:1.76, nacl09:0, kcl10:1.49, calci:4.30, mgso4:0.20, water:4.43, kcal100:53.58},
+  S2:{label:"S2 — đầy đủ điện giải + calci, ít đạm hơn S1", vaminolact:38.46, glucose30:41.67, nacl10:1.76, nacl09:0, kcl10:1.49, calci:4.30, mgso4:0.20, water:12.12, kcal100:51.73},
+  S3:{label:"S3 — có điện giải, không calci", vaminolact:46.15, glucose30:33.33, nacl10:1.76, nacl09:0, kcl10:1.49, calci:0, mgso4:0.20, water:17.06, kcal100:45.08},
+  S4:{label:"S4 — NaCl 0,9% đẳng trương, không calci", vaminolact:38.46, glucose30:33.33, nacl10:0, nacl09:19.50, kcl10:1.49, calci:0, mgso4:0.20, water:7.01, kcal100:43.23},
+};
+// S0 has no KCl per source table (fixed above: all zero electrolytes for S0)
+NEO_S_SOLUTIONS.S0.kcl10 = 0;
+
+function neoNum(id){ const el=document.getElementById(id); const v=el.value; return (v===""||v===null||v===undefined)? null : parseFloat(v); }
+function neoStr(id){ return document.getElementById(id).value; }
+
 function renderNeo(){
-  const weight = parseFloat(document.getElementById('neoWeight').value)||0;
-  const day = parseFloat(document.getElementById('neoDay').value)||1;
-  const catKey = document.getElementById('neoGA').value;
-  const name = document.getElementById('neoName').value;
-  const r = neoCalc(weight, catKey, day);
+  const name = neoStr('neoName');
+  const ageKey = neoStr('neoAgeGroup');
+  const day = neoNum('neoDay');
+  const weight = neoNum('neoWeight');
+  const scenKey = neoStr('neoScenario');
+  const scen = NEO_SCENARIOS[scenKey];
+  const ag = NEO_AGE_GROUPS[ageKey];
+
+  // show/hide conditional fields
+  document.getElementById('neoFeverField').style.display = scenKey==='fever' ? '' : 'none';
+  document.getElementById('neoDiarrheaField').style.display = scenKey==='diarrhea' ? '' : 'none';
+  document.getElementById('neoDrainField').style.display = scenKey==='nec' ? '' : 'none';
+  document.getElementById('neoUrineField').style.display = scenKey==='renal_failure' ? '' : 'none';
+
   const chipParts=[];
   if(name) chipParts.push(name);
   if(weight) chipParts.push(weight+"kg");
-  chipParts.push("ngày "+Math.max(1,day||1));
-  document.getElementById('patientChip').textContent = "Nuôi dưỡng tĩnh mạch — "+chipParts.join(" · ");
-  document.getElementById('neoPhaseTitle').textContent = r.phase+" · "+r.cat.label;
-  document.getElementById('neoFluid').textContent = r.fluid+" mL/kg/ngày"+(weight? " (≈"+Math.round(r.fluid*weight)+" mL/ngày)":"");
-  document.getElementById('neoGIR').textContent = round1(r.gir)+" mg/kg/phút (≈"+round1(r.carbG)+" g glucose/kg/ngày)";
-  document.getElementById('neoProtein').textContent = round1(r.protein)+" g/kg/ngày";
-  document.getElementById('neoLipid').textContent = round1(r.lipid)+" g/kg/ngày";
-  document.getElementById('neoKcal').textContent = round1(r.totalKcal)+" kcal/kg/ngày"+(weight? " (≈"+Math.round(r.totalKcal*weight)+" kcal/ngày)":"");
-  document.getElementById('neoPctCarb').textContent = round1(r.pctCarb)+"%";
-  document.getElementById('neoPctProt').textContent = round1(r.pctProt)+"%";
-  document.getElementById('neoPctLip').textContent = round1(r.pctLip)+"%";
-  const bar = document.getElementById('neoEnbar');
-  bar.children[0].style.width = r.pctCarb+"%";
-  bar.children[1].style.width = r.pctProt+"%";
-  bar.children[2].style.width = r.pctLip+"%";
-  document.getElementById('neoEnergyFlag').textContent = r.flags.length? r.flags.join(" ") : "Phân bố năng lượng hiện trong khoảng tham khảo thông thường.";
-  document.getElementById('neoElectrolytes').textContent = r.electro;
+  document.getElementById('patientChip').textContent = chipParts.length? "Nuôi dưỡng — "+chipParts.join(" · ") : "Nuôi dưỡng — chưa có dữ liệu bệnh nhân";
+
+  const {range, dayLabel} = neoFluidRange(ageKey, day);
+  const baseMid = (range[0]+range[1])/2;
+
+  document.getElementById('neoClassAge').textContent = ag.label;
+  document.getElementById('neoClassDay').textContent = dayLabel;
+  document.getElementById('neoClassWeight').textContent = weight!=null? weight+" kg" : "—";
+  document.getElementById('neoBaseRange').textContent = range[0]+"–"+range[1]+" mL/kg/ngày";
+  document.getElementById('neoBaseChosen').textContent = round1(baseMid)+" mL/kg/ngày (giữa khoảng)";
+
+  document.getElementById('neoScenarioLabel').textContent = scen.label;
+  document.getElementById('neoRouteText').textContent = scen.route;
+  document.getElementById('neoMonitorText').textContent = scen.monitor;
+
+  let adjustedPerKg = baseMid;
+  let totalNeed = null;
+  let adjustText = scen.adjText || "";
+  let specialWarning = "";
+  let vtmComputable = true;
+
+  if(scen.kind==="pct"){
+    adjustedPerKg = baseMid*(1+scen.pct);
+    if(!adjustText) adjustText = scen.pct===0? "Theo nhu cầu dịch cơ bản (không điều chỉnh)." : (scen.pct>0? "+"+round1(scen.pct*100)+"% nhu cầu cơ bản." : round1(scen.pct*100)+"% nhu cầu cơ bản (hạn chế).");
+  } else if(scen.kind==="temp"){
+    const temp = neoNum('neoTemp');
+    const degOver = temp!=null? Math.max(0, temp-37.5) : 0;
+    const pct = degOver*scen.perDegree;
+    adjustedPerKg = baseMid*(1+pct);
+    adjustText = temp!=null? ("+"+round1(pct*100)+"% nhu cầu cơ bản (sốt "+temp+"°C, +"+round1(scen.perDegree*100)+"%/°C trên 37,5°C)") : "Nhập nhiệt độ để tính mức điều chỉnh.";
+  } else if(scen.kind==="drain"){
+    adjustedPerKg = baseMid;
+    adjustText = scen.adjText;
+  } else if(scen.kind==="deficit"){
+    adjustedPerKg = baseMid;
+    adjustText = scen.adjText;
+  } else if(scen.kind==="renal"){
+    vtmComputable = false;
+    specialWarning = "Bệnh cảnh suy thận thiểu niệu/vô niệu: hạn chế dịch = lượng nước tiểu + mất không nhận biết theo phác đồ đơn vị — công cụ KHÔNG tự tính tổng nhu cầu dịch cho bệnh cảnh này, chỉ hiển thị nhu cầu dịch cơ bản để tham khảo.";
+  } else if(scen.kind==="special"){
+    vtmComputable = false;
+    specialWarning = "Bệnh cảnh này cần cá thể hóa theo lâm sàng (xem ghi chú điều chỉnh dịch) — công cụ KHÔNG tự tính một con số tổng nhu cầu dịch cố định cho bệnh cảnh này.";
+  }
+  document.getElementById('neoAdjustText').textContent = adjustText;
+
+  document.getElementById('neoAdjustedPerKg').textContent = round1(adjustedPerKg)+" mL/kg/ngày";
+
+  // Total fluid need (Bước 1), with special additions for drain/deficit
+  if(weight!=null && vtmComputable){
+    totalNeed = adjustedPerKg*weight;
+    if(scen.kind==="drain"){
+      const drain = neoNum('neoDrain')||0;
+      totalNeed += drain;
+    } else if(scen.kind==="deficit"){
+      const pctDehydr = parseFloat(neoStr('neoDehydration'))||0;
+      const deficit = (pctDehydr/100)*weight*1000; // mL = %weight * weight(kg) *1000(g/kg)/1000... see note below
+      totalNeed += deficit;
+    }
+  }
+  document.getElementById('neoTotalNeed').textContent = totalNeed!=null? round1(totalNeed)+" mL/ngày" : (weight==null? "Nhập cân nặng để tính" : "Không áp dụng — xem ghi chú lâm sàng");
+
+  const warnEl = document.getElementById('neoSpecialWarning');
+  if(specialWarning){ warnEl.style.display=''; warnEl.textContent = specialWarning; }
+  else { warnEl.style.display='none'; }
+
+  // Bước 2
+  const feedsPerDay = neoNum('neoFeedsPerDay')||0;
+  const feedVolume = neoNum('neoFeedVolume')||0;
+  const feedKcalPerMl = neoNum('neoFeedKcal')||0;
+  const milkFluid = feedsPerDay*feedVolume;
+  const drugFluid = neoNum('neoDrugFluid')||0;
+  document.getElementById('neoMilkFluid').textContent = round1(milkFluid)+" mL/ngày ("+feedsPerDay+" cữ × "+feedVolume+" mL)";
+  document.getElementById('neoDrugFluidOut').textContent = round1(drugFluid)+" mL/ngày";
+
+  // Bước 3-4
+  let vtm = null;
+  if(totalNeed!=null){
+    vtm = totalNeed - milkFluid - drugFluid;
+  }
+  document.getElementById('neoVTM').textContent = vtm!=null? round1(vtm)+" mL/ngày" : "Không áp dụng — xem Phân tích";
+  if(vtm!=null && vtm<=0){
+    document.getElementById('neoVTMWarning').textContent = "⚠️ Dịch thuốc + sữa đã vượt quá tổng nhu cầu — xem lại y lệnh thuốc/số cữ ăn, không ép truyền âm thể tích. Báo bác sĩ điều trị.";
+  } else if(vtm!=null){
+    document.getElementById('neoVTMWarning').textContent = "✓ Dịch tĩnh mạch cần truyền hợp lệ.";
+  } else {
+    document.getElementById('neoVTMWarning').textContent = "—";
+  }
+  document.getElementById('neoRate').textContent = vtm!=null? round1(vtm/24)+" mL/giờ" : "—";
+
+  // S solution breakdown
+  const sKey = neoStr('neoSType');
+  const s = NEO_S_SOLUTIONS[sKey];
+  const sVolInput = neoNum('neoSVolume');
+  const sVol = sVolInput!=null? sVolInput : (vtm!=null && vtm>0? vtm : null);
+  document.getElementById('neoSLabel').textContent = s.label;
+  document.getElementById('neoSVolOut').textContent = sVol!=null? round1(sVol)+" mL" : "Nhập thể tích hoặc có V dịch TM hợp lệ";
+
+  const rows = [
+    ["Vaminolact 6,5%", s.vaminolact],
+    ["Glucose 30%", s.glucose30],
+    ["NaCl 10%", s.nacl10],
+    ["NaCl 0,9%", s.nacl09],
+    ["KCl 10%", s.kcl10],
+    ["Calci gluconat 10%", s.calci],
+    ["MgSO4 15%", s.mgso4],
+    ["Nước cất pha tiêm", s.water],
+  ];
+  let vamVol=0, glucVol=0;
+  document.getElementById('neoSBreakdownBody').innerHTML = rows.map(([label,pct])=>{
+    const vol = sVol!=null? round1(sVol*pct/100) : null;
+    if(label==="Vaminolact 6,5%" && vol!=null) vamVol=vol;
+    if(label==="Glucose 30%" && vol!=null) glucVol=vol;
+    return `<tr><td style="text-align:left">${label}</td><td>${pct? pct.toFixed(2):'—'}%</td><td>${vol!=null? vol+' mL':'—'}</td></tr>`;
+  }).join('');
+
+  // Energy
+  const kcalTPN = (sVol!=null)? round1(0.24*vamVol + 1.02*glucVol) : null;
+  const kcalMilk = round1(milkFluid*feedKcalPerMl);
+  document.getElementById('neoKcalTPN').textContent = kcalTPN!=null? kcalTPN+" kcal/ngày" : "—";
+  document.getElementById('neoKcalMilk').textContent = kcalMilk+" kcal/ngày ("+round1(milkFluid)+" mL × "+feedKcalPerMl+" kcal/mL)";
+  const kcalTotal = (kcalTPN||0)+kcalMilk;
+  document.getElementById('neoKcalTotal').textContent = round1(kcalTotal)+" kcal/ngày";
+  document.getElementById('neoKcalPerKg').textContent = weight? round1(kcalTotal/weight)+" kcal/kg/ngày" : "—";
 }
-['neoName','neoWeight','neoDay','neoGA'].forEach(id=>{
+const NEO_FIELDS=["neoName","neoAgeGroup","neoDay","neoWeight","neoScenario","neoTemp","neoDehydration","neoDrain","neoUrine","neoFeedsPerDay","neoFeedVolume","neoFeedKcal","neoDrugFluid","neoSType","neoSVolume"];
+NEO_FIELDS.forEach(id=>{
   const el=document.getElementById(id);
+  if(!el) return;
   el.addEventListener('input', renderNeo);
   el.addEventListener('change', renderNeo);
 });
