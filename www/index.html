@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>PediaAssist</title>
-<meta name="claude:search" content="PediaAssist — ứng dụng di động cho bác sĩ nhi khoa, gồm 3 công cụ chọn từ màn hình chính: Khí máu (phân tích khí máu động/tĩnh mạch, toan-kiềm, Anion Gap, DKA, đề xuất xử trí), Thở máy (đề xuất mode/cài đặt máy thở theo nhóm tuổi và chẩn đoán, đánh giá khí máu và điều chỉnh), và Nuôi dưỡng tĩnh mạch (TPN sơ sinh theo ngày tuổi, cân nặng lúc sinh, % năng lượng từ carbohydrate/đạm/lipid). Mỗi công cụ có luồng riêng: Nhập liệu → Phân tích → Kế hoạch điều trị. Phát triển bởi BS. Phong. Còn gọi là: công cụ ABG nhi, máy tính khí máu, TPN sơ sinh, cài đặt máy thở nhi.">
+<meta name="claude:search" content="PediaAssist — ứng dụng di động cho bác sĩ nhi khoa, gồm 4 công cụ chọn từ màn hình chính: Khí máu (phân tích toan-kiềm tổng quát, Anion Gap, bù trừ, kết hợp triệu chứng lâm sàng để gợi ý định hướng bệnh cảnh — không mặc định một chẩn đoán, đề xuất xử trí), Thở máy (đề xuất mode/cài đặt máy thở theo nhóm tuổi và chẩn đoán, đánh giá khí máu và điều chỉnh), Nuôi dưỡng tĩnh mạch (TPN sơ sinh/nhũ nhi theo ngày tuổi và bệnh cảnh lâm sàng), và Sốc (phân loại sốc, giai đoạn, vận mạch cụ thể theo cân nặng). Mỗi công cụ có luồng riêng: Nhập liệu → Phân tích → Kế hoạch điều trị. Phát triển bởi BS. Phong. Còn gọi là: công cụ ABG nhi, máy tính khí máu, TPN sơ sinh, cài đặt máy thở nhi.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -305,7 +305,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
   <div class="home-grid">
     <a class="hometile" href="#abg/input">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"></path></svg></span>
-      <span class="tx"><h3>Khí máu</h3><p>Toan-kiềm, Anion Gap, DKA, đề xuất xử trí cụ thể</p></span>
+      <span class="tx"><h3>Khí máu</h3><p>Toan-kiềm, Anion Gap, gợi ý bệnh cảnh lâm sàng, đề xuất xử trí</p></span>
       <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></span>
     </a>
     <a class="hometile" href="#vent/input">
@@ -335,7 +335,7 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
     <h2>Công cụ hỗ trợ, không thay thế thăm khám</h2>
     <p class="note">Nhập thông tin bệnh nhân, bối cảnh lâm sàng và kết quả khí máu bên dưới. "Phân tích" và "Kế hoạch" sẽ tự cập nhật theo thời gian thực. Mọi liều thuốc phải được bác sĩ điều trị xác nhận lại trước khi áp dụng.</p>
     <div class="btnrow">
-      <button class="btn" type="button" id="btnDemo">Tải ca mẫu DKA</button>
+      <button class="btn" type="button" id="btnDemo">Tải ca mẫu</button>
       <button class="btn" type="button" id="btnReset">Xoá trắng</button>
     </div>
   </div>
@@ -413,6 +413,49 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
       <div class="field"><label for="creatinine">Creatinine (mg/dL)</label><input id="creatinine" type="number" step="0.01"></div>
     </div>
   </div>
+
+  <div class="card">
+    <h2><span class="idx">IV</span>Triệu chứng/yếu tố gợi ý nguyên nhân <span class="hint">(để gợi ý bệnh cảnh, không bắt buộc)</span></h2>
+    <div class="field-grid">
+      <div class="field"><label for="symVomiting">Nôn ói / mất dịch dạ dày kéo dài</label>
+        <select id="symVomiting"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symDiarrhea">Tiêu chảy</label>
+        <select id="symDiarrhea"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symPolyuria">Tiểu nhiều/khát nhiều/sụt cân gần đây</label>
+        <select id="symPolyuria"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symKnownDM">Tiền sử ĐTĐ hoặc nghi mới khởi phát</label>
+        <select id="symKnownDM"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symPoorIntake">Giảm ăn uống/bỏ bú kéo dài</label>
+        <select id="symPoorIntake"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symFeverInf">Sốt/nghi nhiễm trùng toàn thân</label>
+        <select id="symFeverInf"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symToxin">Nghi ngộ độc/quá liều thuốc</label>
+        <select id="symToxin"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symToxinName">Chất nghi ngờ (nếu có)</label><input id="symToxinName" type="text" placeholder="VD: salicylate, metformin..."></div>
+      <div class="field"><label for="symRenal">Bệnh thận cấp/mạn đã biết hoặc thiểu-vô niệu</label>
+        <select id="symRenal"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field"><label for="symDiuretic">Dùng lợi tiểu hoặc corticoid kéo dài</label>
+        <select id="symDiuretic"><option selected>Không</option><option>Có</option></select></div>
+      <div class="field full"><label for="symResp">Nếu toan hô hấp: triệu chứng hô hấp đi kèm</label>
+        <select id="symResp">
+          <option selected>Không rõ/không có</option>
+          <option>Ho/khò khè/co kéo (gợi ý tắc nghẽn đường thở dưới)</option>
+          <option>Thở rít thanh quản (gợi ý tắc nghẽn đường thở trên)</option>
+          <option>Thở nông do đau ngực/bụng chướng</option>
+          <option>Yếu cơ hô hấp/bệnh thần kinh-cơ</option>
+        </select>
+      </div>
+      <div class="field full"><label for="symNeuro">Nếu kiềm hô hấp: yếu tố đi kèm</label>
+        <select id="symNeuro">
+          <option selected>Không rõ/không có</option>
+          <option>Lo âu/đau/sốt cao (tăng thông khí)</option>
+          <option>Tổn thương thần kinh trung ương (chấn thương/u/xuất huyết/viêm não)</option>
+          <option>Ức chế TKTW do thuốc/nghi ngộ độc salicylate giai đoạn đầu</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <div class="subpanel" id="panel-abg-results">
@@ -458,9 +501,13 @@ table.reftab th{background:var(--surface-2); font-weight:700;}
   </div>
 
   <div class="card">
-    <h2>DKA · Kali · Huyết động</h2>
-    <div class="kv"><span class="k">Nghi ngờ DKA</span><span class="v" id="rDKA">—</span></div>
-    <div class="kv"><span class="k">Mức độ DKA (ISPAD 2022)</span><span class="v" id="rDKAsev">—</span></div>
+    <h2>Gợi ý bệnh cảnh lâm sàng thường gặp <span class="hint">(tham khảo — không phải chẩn đoán xác định)</span></h2>
+    <p class="note">Danh sách dưới đây liệt kê các bệnh cảnh THƯỜNG gặp với kiểu rối loạn khí máu hiện tại, đối chiếu với triệu chứng đã nhập ở mục IV (Nhập liệu). Đây là gợi ý định hướng để tham khảo — bác sĩ cần thăm khám, hỏi bệnh sử và làm thêm xét nghiệm phù hợp để xác định chẩn đoán.</p>
+    <div id="diffList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Kali máu &amp; Huyết động</h2>
     <div class="kv"><span class="k">Kali máu</span><span class="v" id="rKali">—</span></div>
     <div class="kv"><span class="k">Huyết động/tưới máu</span><span class="v" id="rHemo">—</span></div>
   </div>
@@ -1353,15 +1400,19 @@ function round2(x){ return Math.round(x*100)/100; }
 const FIELD_IDS=["patientName","patientId","sex","ageValue","ageUnit","weightKg","diagnosisText",
  "sampleType","respSupport","fio2","map","temp","hr","rr","spo2","sbp","crt","consciousness",
  "dehydration","kussmaul","edema","seizure","onset",
- "pH","paco2","hco3","be","pao2","na","k","cl","glucose","lactate","albumin","ketone","creatinine"];
+ "pH","paco2","hco3","be","pao2","na","k","cl","glucose","lactate","albumin","ketone","creatinine",
+ "symVomiting","symDiarrhea","symPolyuria","symKnownDM","symPoorIntake","symFeverInf","symToxin","symToxinName","symRenal","symDiuretic","symResp","symNeuro"];
 
 const DEMO={
   patientName:"", patientId:"", sex:"Nam", ageValue:24, ageUnit:"Tháng", weightKg:12,
-  diagnosisText:"Toan ceton do đái tháo đường (DKA)",
+  diagnosisText:"Toan chuyển hóa tăng Anion Gap — theo dõi toan ceton",
   sampleType:"Tĩnh mạch", respSupport:"Khí trời", fio2:21, map:"", temp:37.2, hr:130, rr:32, spo2:98, sbp:95, crt:3,
   consciousness:"Lừ đừ/kích thích", dehydration:"Trung bình (5-9%)", kussmaul:"Có", edema:"Không", seizure:"Không",
   onset:"Không rõ/Không áp dụng",
-  pH:7.18, paco2:19, hco3:7.0, be:-19, pao2:"", na:132, k:4.8, cl:96, glucose:486, lactate:1.8, albumin:"", ketone:"5.2", creatinine:0.8
+  pH:7.18, paco2:19, hco3:7.0, be:-19, pao2:"", na:132, k:4.8, cl:96, glucose:486, lactate:1.8, albumin:"", ketone:"5.2", creatinine:0.8,
+  symVomiting:"Có", symDiarrhea:"Không", symPolyuria:"Có", symKnownDM:"Có", symPoorIntake:"Không", symFeverInf:"Không",
+  symToxin:"Không", symToxinName:"", symRenal:"Không", symDiuretic:"Không",
+  symResp:"Không rõ/không có", symNeuro:"Không rõ/không có"
 };
 const BLANK={
   patientName:"", patientId:"", sex:"Nam", ageValue:"", ageUnit:"Tháng", weightKg:"",
@@ -1369,7 +1420,10 @@ const BLANK={
   sampleType:"Tĩnh mạch", respSupport:"Khí trời", fio2:21, map:"", temp:"", hr:"", rr:"", spo2:"", sbp:"", crt:"",
   consciousness:"Tỉnh táo", dehydration:"Không mất nước", kussmaul:"Không", edema:"Không", seizure:"Không",
   onset:"Không rõ/Không áp dụng",
-  pH:"", paco2:"", hco3:"", be:"", pao2:"", na:"", k:"", cl:"", glucose:"", lactate:"", albumin:"", ketone:"", creatinine:""
+  pH:"", paco2:"", hco3:"", be:"", pao2:"", na:"", k:"", cl:"", glucose:"", lactate:"", albumin:"", ketone:"", creatinine:"",
+  symVomiting:"Không", symDiarrhea:"Không", symPolyuria:"Không", symKnownDM:"Không", symPoorIntake:"Không", symFeverInf:"Không",
+  symToxin:"Không", symToxinName:"", symRenal:"Không", symDiuretic:"Không",
+  symResp:"Không rõ/không có", symNeuro:"Không rõ/không có"
 };
 function loadValues(obj){
   FIELD_IDS.forEach(id=>{ const el=document.getElementById(id); if(el) el.value = obj[id]; });
@@ -1391,7 +1445,11 @@ function getFormValues(){
     edema:str('edema'), seizure:str('seizure'), onset:str('onset'),
     pH:num('pH'), paco2:num('paco2'), hco3:num('hco3'), be:num('be'), pao2:num('pao2'),
     na:num('na'), k:num('k'), cl:num('cl'), glucose:num('glucose'), lactate:num('lactate'),
-    albumin:num('albumin'), ketone:str('ketone'), creatinine:num('creatinine')
+    albumin:num('albumin'), ketone:str('ketone'), creatinine:num('creatinine'),
+    symVomiting:str('symVomiting'), symDiarrhea:str('symDiarrhea'), symPolyuria:str('symPolyuria'),
+    symKnownDM:str('symKnownDM'), symPoorIntake:str('symPoorIntake'), symFeverInf:str('symFeverInf'),
+    symToxin:str('symToxin'), symToxinName:str('symToxinName'), symRenal:str('symRenal'),
+    symDiuretic:str('symDiuretic'), symResp:str('symResp'), symNeuro:str('symNeuro')
   };
 }
 
@@ -1535,6 +1593,153 @@ function analyze(v){
 }
 
 /* ============================================================
+   MODULE: KHÍ MÁU — GỢI Ý BỆNH CẢNH LÂM SÀNG (vi phân biệt, KHÔNG
+   chẩn đoán cố định). Luôn liệt kê các nguyên nhân thường gặp theo
+   kiểu rối loạn khí máu, đối chiếu triệu chứng đã nhập để đánh dấu
+   mức độ phù hợp — không mặc định một chẩn đoán nào.
+============================================================ */
+function diffItem(title, level, note){ return {title, level, note}; }
+
+function buildDifferential(v,a){
+  const p = a.primary ? a.primary.toLowerCase() : "";
+  const out = [];
+  const hasKetone = v.ketone!=null && String(v.ketone).trim()!=="";
+  const isMetAcid = p.includes("toan chuyển hóa");
+  const isMetAlk = p.includes("kiềm chuyển hóa");
+  const isRespAcid = p.includes("toan hô hấp");
+  const isRespAlk = p.includes("kiềm hô hấp");
+  const isMixed = p.includes("hỗn hợp") || p.includes("che lấp") || p.includes("bù trừ gần hoàn toàn");
+
+  function pushMetAcidHighAG(){
+    // Toan ceton
+    let lvl="possible", note="Cân nhắc khi có glucose cao + ceton dương, hoặc nhịn ăn/bệnh cấp kéo dài ở trẻ nhỏ (ceton đói).";
+    if(v.glucose!=null && v.glucose>=200 && hasKetone){ lvl="supported"; note="Phù hợp tiêu chuẩn sinh hoá cổ điển (Glucose≥200 mg/dL + Ceton dương + toan CH tăng AG)."+ (a.dkaSeverity && a.dkaSeverity!=="Không áp dụng" && a.dkaSeverity!=="Không đạt tiêu chuẩn pH cho DKA" ? " Mức độ (ISPAD 2022): "+a.dkaSeverity+"." : ""); }
+    else if(v.symKnownDM==="Có"){ lvl="supported"; note="Có tiền sử/nghi ngờ đái tháo đường — cần đo Glucose và Ceton để xác nhận."; }
+    else if(hasKetone){ lvl="possible"; note="Có Ceton dương nhưng Glucose chưa đạt ngưỡng ≥200 mg/dL — cân nhắc ceton đói/nhịn ăn kéo dài nếu không phải ĐTĐ."; }
+    else if(v.glucose==null || !hasKetone){ note="Cần đo thêm Glucose và Ceton máu/niệu để đánh giá."; }
+    out.push(diffItem("Toan ceton (đái tháo đường, hoặc ceton do đói/nhịn ăn kéo dài ở trẻ nhỏ)", lvl, note));
+
+    // Toan lactic
+    let lvl2="info", note2="Cân nhắc khi có giảm tưới máu mô, nhiễm trùng nặng, thiếu oxy mô; hiếm hơn: bệnh chuyển hóa bẩm sinh.";
+    if((v.lactate!=null && v.lactate>2) || a.shockSigns){ lvl2="supported"; note2="Lactate "+(v.lactate!=null? v.lactate+" mmol/L":"chưa đo")+(a.shockSigns? ", kèm dấu hiệu giảm tưới máu/sốc.":"."); }
+    else if(v.symFeverInf==="Có"){ lvl2="possible"; note2="Có sốt/nghi nhiễm trùng — toan lactic có thể xuất hiện trong nhiễm trùng nặng/sốc nhiễm trùng sớm."; }
+    out.push(diffItem("Toan lactic (giảm tưới máu mô, sốc/nhiễm trùng nặng, thiếu oxy mô)", lvl2, note2));
+
+    // Ngộ độc
+    let lvl3="info", note3="Hỏi tiền sử tiếp xúc/uống nhầm thuốc, đặc biệt salicylate, methanol, ethylene glycol, metformin, sắt.";
+    if(v.symToxin==="Có"){ lvl3="supported"; note3="Khai báo nghi ngộ độc"+(v.symToxinName? " — chất nghi ngờ: "+v.symToxinName:"")+". Cần hội chẩn Chống độc, định lượng nồng độ nếu có thể."; }
+    out.push(diffItem("Ngộ độc/quá liều (salicylate, methanol, ethylene glycol, metformin, sắt...)", lvl3, note3));
+
+    // Suy thận
+    let lvl4="info", note4="Toan CH tăng AG do ứ đọng acid cố định khi mức lọc cầu thận giảm nhiều.";
+    if(v.symRenal==="Có"){ lvl4="supported"; note4="Có bệnh thận/thiểu-vô niệu đã biết."; }
+    else if(v.creatinine!=null && v.creatinine>1.0){ lvl4="possible"; note4="Creatinine "+v.creatinine+" mg/dL — cần đối chiếu với tuổi/giới hạn bình thường và chức năng thận trước đó."; }
+    out.push(diffItem("Suy thận cấp/mạn (ứ đọng acid cố định)", lvl4, note4));
+
+    // Bệnh chuyển hóa bẩm sinh
+    if(a.ageMonths!=null && a.ageMonths<36 && v.symToxin!=="Có" && v.symRenal!=="Có" && !(v.lactate!=null && v.lactate>2) && !(v.glucose!=null && v.glucose>=200 && hasKetone)){
+      out.push(diffItem("Bệnh chuyển hóa bẩm sinh (ở trẻ nhỏ, toan tăng AG không rõ nguyên nhân khác)", "possible",
+        "Trẻ nhỏ, chưa thấy nguyên nhân thường gặp khác rõ ràng — cân nhắc nếu kèm chậm tăng trưởng, nôn ói tái diễn không rõ nguyên nhân, tiền sử gia đình; cần xét nghiệm chuyên sâu (NH3, acid hữu cơ niệu...) ngoài phạm vi công cụ này."));
+    }
+  }
+  function pushMetAcidNormalAG(){
+    let lvl="info", note="Mất Bicarbonate qua đường tiêu hoá.";
+    if(v.symDiarrhea==="Có"){ lvl="supported"; note="Có tiêu chảy — nguyên nhân thường gặp nhất của toan CH AG bình thường ở trẻ em."; }
+    out.push(diffItem("Tiêu chảy cấp (mất Bicarbonate qua đường tiêu hoá)", lvl, note));
+
+    out.push(diffItem("Toan hoá ống thận — RTA (type 1/2/4)", v.symDiarrhea!=="Có"? "possible":"info",
+      "Cân nhắc khi toan CH AG bình thường kéo dài, không giải thích được bằng tiêu chảy, đặc biệt nếu kèm chậm tăng trưởng/sỏi thận/còi xương — cần đo pH và điện giải niệu."));
+    out.push(diffItem("Dẫn lưu ruột/hậu môn nhân tạo, hoặc truyền lượng lớn NaCl 0.9% (toan tăng Clor pha loãng)", "info",
+      "Xem lại tiền sử phẫu thuật tiêu hoá và lượng dịch NaCl 0.9% đã truyền gần đây."));
+    out.push(diffItem("Giảm Aldosterone / suy thượng thận", "info",
+      "Thường kèm tăng Kali máu không tương xứng — xem thêm mục Kali máu."));
+  }
+  function pushMetAlk(){
+    let lvl="info", note="Mất acid dịch vị (vd hẹp môn vị phì đại ở nhũ nhi, nôn ói kéo dài, hút dịch dạ dày).";
+    if(v.symVomiting==="Có"){ lvl="supported"; note="Có nôn ói/mất dịch dạ dày kéo dài — nguyên nhân thường gặp nhất ở trẻ em."; }
+    out.push(diffItem("Nôn ói/mất dịch dạ dày kéo dài (vd hẹp môn vị ở nhũ nhi)", lvl, note));
+
+    let lvl2="info", note2="Lợi tiểu quai/thiazide hoặc corticoid kéo dài gây mất Kali-Clor, thận giữ Bicarbonate.";
+    if(v.symDiuretic==="Có"){ lvl2="supported"; note2="Có dùng lợi tiểu/corticoid kéo dài."; }
+    out.push(diffItem("Dùng lợi tiểu hoặc corticoid kéo dài", lvl2, note2));
+
+    out.push(diffItem("Cường Aldosterone nguyên phát / Hội chứng Bartter-Gitelman (hiếm)", (v.symVomiting!=="Có" && v.symDiuretic!=="Có")? "possible":"info",
+      "Cân nhắc khi đã loại trừ nôn ói và dùng lợi tiểu — thường kèm tăng huyết áp (Aldosterone) hoặc hạ Kali/Magie mạn tính không rõ nguyên nhân."));
+  }
+  function pushRespAcid(){
+    const r = v.symResp;
+    const map = {
+      "Ho/khò khè/co kéo (gợi ý tắc nghẽn đường thở dưới)": "Tắc nghẽn đường thở dưới (hen phế quản, viêm tiểu phế quản, viêm phổi nặng, xẹp phổi)",
+      "Thở rít thanh quản (gợi ý tắc nghẽn đường thở trên)": "Tắc nghẽn đường thở trên (viêm thanh khí phế quản cấp, dị vật đường thở, phù nề thanh quản, áp xe)",
+      "Thở nông do đau ngực/bụng chướng": "Giảm thông khí cơ học (chấn thương ngực/gãy xương sườn, bụng chướng nhiều, tràn dịch/khí màng phổi)",
+      "Yếu cơ hô hấp/bệnh thần kinh-cơ": "Bệnh thần kinh-cơ (nhược cơ, Guillain-Barré, loạn dưỡng cơ, ngộ độc thuốc dãn cơ/organophosphate)"
+    };
+    if(map[r]){
+      out.push(diffItem(map[r], "supported", "Phù hợp với triệu chứng hô hấp đã chọn ở mục IV."));
+      Object.keys(map).forEach(k=>{ if(k!==r) out.push(diffItem(map[k], "info", "Một khả năng khác cần loại trừ nếu lâm sàng không điển hình cho hướng trên.")); });
+      out.push(diffItem("Ức chế trung tâm hô hấp (ngộ độc opioid/an thần, tổn thương thần kinh trung ương)", "info", "Xem xét nếu tri giác giảm không tương xứng với mức độ bệnh hô hấp."));
+    } else {
+      ["Tắc nghẽn đường thở dưới (hen phế quản, viêm tiểu phế quản, viêm phổi nặng)",
+       "Tắc nghẽn đường thở trên (viêm thanh khí phế quản, dị vật đường thở, phù nề thanh quản)",
+       "Giảm thông khí cơ học (chấn thương ngực, bụng chướng nhiều)",
+       "Bệnh thần kinh-cơ (nhược cơ, Guillain-Barré, loạn dưỡng cơ)",
+       "Ức chế trung tâm hô hấp (ngộ độc opioid/an thần, tổn thương thần kinh trung ương)"
+      ].forEach(t=>out.push(diffItem(t, "possible", "Chọn triệu chứng hô hấp cụ thể ở mục IV (Nhập liệu) để thu hẹp gợi ý.")));
+    }
+  }
+  function pushRespAlk(){
+    const n = v.symNeuro;
+    if(n==="Lo âu/đau/sốt cao (tăng thông khí)"){
+      out.push(diffItem("Tăng thông khí do lo âu/đau/sốt cao", "supported", "Phù hợp với yếu tố đã chọn ở mục IV."));
+    } else if(n==="Tổn thương thần kinh trung ương (chấn thương/u/xuất huyết/viêm não)"){
+      out.push(diffItem("Tổn thương thần kinh trung ương (chấn thương, u, xuất huyết, viêm não)", "supported", "Phù hợp với yếu tố đã chọn ở mục IV — cần đánh giá thần kinh và hình ảnh học."));
+    } else if(n==="Ức chế TKTW do thuốc/nghi ngộ độc salicylate giai đoạn đầu"){
+      out.push(diffItem("Ngộ độc salicylate giai đoạn đầu / kích thích trung tâm hô hấp do thuốc", "supported",
+        "Lưu ý: ngộ độc salicylate thường tiến triển thành rối loạn HỖN HỢP (kiềm hô hấp + toan chuyển hóa tăng AG) — theo dõi sát diễn tiến khí máu."));
+    } else {
+      out.push(diffItem("Tăng thông khí do lo âu/đau/sốt cao", "possible", "Chọn yếu tố đi kèm ở mục IV để thu hẹp gợi ý."));
+      out.push(diffItem("Tổn thương thần kinh trung ương (chấn thương/u/xuất huyết/viêm não)", "possible", "Cần đánh giá thần kinh nếu tri giác bất thường."));
+      out.push(diffItem("Ngộ độc salicylate giai đoạn đầu", "possible", "Hỏi tiền sử tiếp xúc/uống thuốc."));
+    }
+    if(v.spo2!=null && v.spo2<94){ out.push(diffItem("Thiếu oxy máu (bệnh phổi, độ cao, bệnh tim bẩm sinh tím)", "supported", "SpO2 đo được "+v.spo2+"% (<94%)." )); }
+    else { out.push(diffItem("Thiếu oxy máu (bệnh phổi, độ cao, bệnh tim bẩm sinh tím)", "info", "Hiện SpO2 trong giới hạn hoặc chưa đo.")); }
+  }
+
+  if(!a.hasCore) return out;
+
+  if(p.includes("thăng bằng toan-kiềm bình thường")){
+    out.push(diffItem("Không có rối loạn toan-kiềm rõ rệt theo khí máu hiện tại", "info", "Vẫn cần đối chiếu với lâm sàng tổng thể."));
+    return out;
+  }
+
+  if(isMetAcid && !isMixed){
+    if(a.AGStatus && a.AGStatus.startsWith("Tăng")) pushMetAcidHighAG();
+    else pushMetAcidNormalAG();
+  } else if(isMetAlk && !isMixed){
+    pushMetAlk();
+  } else if(isRespAcid && !isMixed){
+    pushRespAcid();
+  } else if(isRespAlk && !isMixed){
+    pushRespAlk();
+  } else {
+    // hỗn hợp / che lấp / bù trừ gần hoàn toàn — gộp gợi ý cả 2 phía theo AG + lựa chọn triệu chứng
+    out.push(diffItem("Rối loạn phối hợp — cân nhắc đồng thời các nhóm nguyên nhân bên dưới", "info",
+      "Khí máu gợi ý nhiều hơn một rối loạn tiên phát hoặc bù trừ không điển hình — đối chiếu cả nguyên nhân chuyển hóa VÀ hô hấp."));
+    if(a.AGStatus && a.AGStatus.startsWith("Tăng")) pushMetAcidHighAG();
+    if(p.includes("kiềm chuyển hóa")) pushMetAlk();
+    if(p.includes("toan hô hấp")) pushRespAcid();
+    if(p.includes("kiềm hô hấp")) pushRespAlk();
+  }
+  return out;
+}
+
+function diffChip(level){
+  if(level==="supported") return '<span class="chip good">Phù hợp với dữ liệu hiện có</span>';
+  if(level==="possible") return '<span class="chip warn">Cần xem xét thêm</span>';
+  return '<span class="chip neutral">Tham khảo thêm</span>';
+}
+
+/* ============================================================
    MODULE: KHÍ MÁU — MANAGEMENT RULES (A–N)
 ============================================================ */
 function buildManagement(v,a){
@@ -1622,10 +1827,11 @@ function updateAll(){
     document.getElementById('rDiagnosis').textContent="Nhập đủ pH, PaCO2, HCO3, Na+, Cl- để xem phân tích.";
     document.getElementById('rAgeGroup').textContent=a.ageGroup.name;
     ["rPHstat","rPCO2stat","rHCO3stat","rSeverity","rWinter","rMetAlk","rRespAcidExp","rRespAlkExp",
-     "rAG","rAGcorr","rAGstatus","rDelta","rNaCorr","rAa","rPF","rOI","rLactate","rDKA","rDKAsev","rKali","rHemo"]
+     "rAG","rAGcorr","rAGstatus","rDelta","rNaCorr","rAa","rPF","rOI","rLactate","rKali","rHemo"]
       .forEach(id=>document.getElementById(id).innerHTML="—");
     document.getElementById('rCompensation').textContent="—";
     document.getElementById('rDeltaExplain').textContent="—";
+    document.getElementById('diffList').innerHTML = '<p class="note">Nhập đủ dữ liệu khí máu ở tab Nhập liệu để xem gợi ý bệnh cảnh.</p>';
     document.getElementById('mgmtList').innerHTML = '<div class="card"><p class="note">Nhập đủ dữ liệu khí máu ở tab Nhập liệu để xem đề xuất xử trí.</p></div>';
     return;
   }
@@ -1655,10 +1861,19 @@ function updateAll(){
   document.getElementById('rOI').innerHTML = a.OI==null? a.OIClass : a.OI+" — "+sevChip(a.OIClass);
   document.getElementById('rLactate').innerHTML=sevChip(a.lactateStatus);
 
-  document.getElementById('rDKA').innerHTML=sevChip(a.dkaText);
-  document.getElementById('rDKAsev').textContent=a.dkaSeverity;
   document.getElementById('rKali').innerHTML=sevChip(a.kaliStatus);
   document.getElementById('rHemo').innerHTML=sevChip(a.hemo);
+
+  const diffs = buildDifferential(v,a);
+  document.getElementById('diffList').innerHTML = diffs.map(d=>`
+    <div class="mgmt-card ${d.level==='supported'?'applies':''}">
+      <div class="mg-head">
+        <h3>${d.title}</h3>
+        ${diffChip(d.level)}
+      </div>
+      <div class="body">${d.note}</div>
+    </div>
+  `).join('') || '<p class="note">Không xác định được kiểu rối loạn để gợi ý bệnh cảnh.</p>';
 
   const items = buildManagement(v,a);
   document.getElementById('mgmtList').innerHTML = items.map(it=>`
